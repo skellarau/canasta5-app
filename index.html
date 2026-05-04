@@ -18,6 +18,7 @@
         .btn-success { background: var(--success); color: white; }
         .btn-danger { background: var(--danger); color: white; }
         .btn-warning { background: var(--warning); color: #212529; }
+        .btn-purple { background: #6f42c1; color: white; }
         .btn-small { padding: 6px 10px; font-size: 12px; width: auto; margin: 0; }
         .input-group { margin-bottom: 12px; }
         .label-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; min-height: 20px; }
@@ -34,7 +35,7 @@
         .game-score { font-weight: bold; font-size: 14px; color: var(--primary); }
         .team-col { padding: 5px; }
         .team-col:last-child { border-left: 1px solid #eee; padding-left: 10px; }
-        .out-header { display: flex; align-items: center; justify-content: center; gap: 5px; background: #f8f9fa; padding: 8px; border-radius: 8px; margin-bottom: 10px; border: 1px solid #eee; cursor: pointer; }
+        .out-header { display: flex; align-items: center; justify-content: center; gap: 5px; background: #f8f9fa; padding: 8px; border-radius: 8px; margin-bottom: 10px; border: 1px solid #eee; }
         .out-header h4 { margin: 0; color: var(--primary); font-size: 0.9em; }
         .history-item { font-size: 12px; border-bottom: 1px solid #eee; padding: 10px 0; display: flex; flex-direction: column; gap: 4px; }
         .history-main { display: flex; justify-content: space-between; align-items: center; }
@@ -45,6 +46,7 @@
 </head>
 <body>
 
+    <!-- SCREEN 1: SETUP -->
     <div id="screenSetup">
         <h1>New Match</h1>
         <div class="card">
@@ -61,8 +63,8 @@
         <div class="card">
             <h3>Settings</h3>
             <div class="grid-2">
-                <div class="input-group"><label>Red Canaster</label><input type="number" id="setupValNat" value="350"></div>
-                <div class="input-group"><label>Black Canaster</label><input type="number" id="setupValMix" value="250"></div>
+                <div class="input-group"><label>Red Bonus</label><input type="number" id="setupValNat" value="350"></div>
+                <div class="input-group"><label>Black Bonus</label><input type="number" id="setupValMix" value="250"></div>
                 <div class="input-group"><label>Out Bonus</label><input type="number" id="setupValOut" value="200"></div>
                 <div class="input-group"><label>Goal</label><input type="number" id="setupValWin" value="10000"></div>
             </div>
@@ -71,14 +73,26 @@
         </div>
     </div>
 
+    <!-- SCREEN 2: SUMMARY -->
     <div id="screenSummary" class="hidden">
         <h1>Canasta 5 Pro</h1>
         <div class="card" style="background:#e9ecef;"><h3 style="font-size:14px;margin-bottom:10px;">Win Records</h3><div id="statsBox"></div></div>
         <div class="card"><button class="btn btn-success" onclick="navTo('screenSetup')">+ Start New Match</button></div>
         <h3>Match History</h3>
-        <div class="card"><div id="gameList"></div><div style="display:flex; gap:10px; margin-top:15px;"><button onclick="exportGame()" class="btn btn-info btn-small" style="flex:1">💾 Backup</button><button onclick="document.getElementById('importFile').click()" class="btn btn-warning btn-small" style="flex:1">📂 Restore</button></div><input type="file" id="importFile" class="hidden" accept=".txt" onchange="importGame(event)"></div>
+        <div class="card">
+            <div id="gameList"></div>
+            <div style="display:flex; flex-direction: column; gap:10px; margin-top:15px;">
+                <button onclick="exportGame()" class="btn btn-primary btn-small">💾 Backup All History</button>
+                <div class="grid-2">
+                    <button onclick="document.getElementById('importFile').click()" class="btn btn-purple btn-small">📂 File Restore</button>
+                    <button onclick="manualPasteRestore()" class="btn btn-warning btn-small">⌨ Paste Restore</button>
+                </div>
+            </div>
+            <input type="file" id="importFile" class="hidden" accept=".txt" onchange="importGame(event)">
+        </div>
     </div>
 
+    <!-- SCREEN 3: ACTIVE GAME -->
     <div id="screenActive" class="hidden">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;"><button class="btn btn-warning btn-small" onclick="navTo('screenSummary')">← Home</button><span id="activeGameDate" style="font-size:11px; color:#999;"></span></div>
         <div class="card"><div style="display:flex; justify-content:space-around; font-size:1.8em; font-weight:bold;"><div><span id="labelScoreA">A</span>: <span id="dispTotalA">0</span></div><div><span id="labelScoreB">B</span>: <span id="dispTotalB">0</span></div></div></div>
@@ -124,22 +138,16 @@
             currentGameType = type;
             document.getElementById('toggleSingles').className = 'type-btn' + (type === 'Singles' ? ' type-active' : '');
             document.getElementById('togglePairs').className = 'type-btn' + (type === 'Pairs' ? ' type-active' : '');
-            document.getElementById('setupLabelA').innerText = type === 'Singles' ? 'Name 1' : 'Team 1';
-            document.getElementById('setupLabelB').innerText = type === 'Singles' ? 'Name 2' : 'Team 2';
             if (type === 'Pairs') { document.getElementById('setupNameA').value = 'Kellar'; document.getElementById('setupNameB').value = 'Collins'; }
             else { document.getElementById('setupNameA').value = 'Anne'; document.getElementById('setupNameB').value = 'Steve'; }
         }
 
         function liveCalc() {
             const g = games[activeIndex] || {valNat:350, valMix:250};
-            
             const updatePre = (id, multiplier) => {
                 const num = parseInt(document.getElementById(id).value) || 0;
-                const displayId = 'pre' + id.substring(2);
-                document.getElementById(displayId).innerText = num > 0 ? "+ " + (num * multiplier) : "";
+                document.getElementById('pre' + id.substring(2)).innerText = num > 0 ? "+ " + (num * multiplier) : "";
             };
-
-            // Simplified: Red 3s are always 100 each now
             updatePre('inAR3', 100); updatePre('inANat', g.valNat); updatePre('inAMix', g.valMix);
             updatePre('inBR3', 100); updatePre('inBNat', g.valNat); updatePre('inBMix', g.valMix);
         }
@@ -147,24 +155,21 @@
         function renderGameList() {
             const list = document.getElementById('gameList');
             const statsBox = document.getElementById('statsBox');
-            list.innerHTML = games.length === 0 ? "<p style='text-align:center;color:#999'>No matches.</p>" : "";
-            let matchHistoryStats = {};
+            list.innerHTML = games.length === 0 ? "<p style='text-align:center;color:#999'>No matches saved.</p>" : "";
+            let stats = {};
             games.forEach((g, i) => {
-                const matchKey = `${g.nameA} vs ${g.nameB} (${g.type})`;
-                if (!matchHistoryStats[matchKey]) matchHistoryStats[matchKey] = { A: 0, B: 0, nameA: g.nameA, nameB: g.nameB };
-                let winnerLine = "";
+                const key = `${g.nameA} vs ${g.nameB} (${g.type})`;
+                if (!stats[key]) stats[key] = { A: 0, B: 0, nA: g.nameA, nB: g.nameB };
+                let winTag = "";
                 if (g.totalA >= g.valWin || g.totalB >= g.valWin) {
-                    const winner = g.totalA > g.totalB ? g.nameA : g.nameB;
-                    if (g.totalA > g.totalB) matchHistoryStats[matchKey].A++; else matchHistoryStats[matchKey].B++;
-                    winnerLine = `<div style="color:var(--success);font-size:12px;font-weight:bold;">Winner: ${winner}</div>`;
+                    if (g.totalA > g.totalB) { stats[key].A++; winTag = `<div style="color:var(--success);font-size:11px;font-weight:bold;">Winner: ${g.nameA}</div>`; }
+                    else { stats[key].B++; winTag = `<div style="color:var(--success);font-size:11px;font-weight:bold;">Winner: ${g.nameB}</div>`; }
                 }
                 const div = document.createElement('div'); div.className = 'game-item';
-                div.innerHTML = `<div class='game-info' onclick='loadGame(${i})'><div class='game-date'>${g.type} • ${g.date}</div><div>${g.nameA} vs ${g.nameB}</div><div class='game-score'>${g.totalA} - ${g.totalB}</div>${winnerLine}</div><button class='btn btn-danger btn-small' onclick='deleteGame(${i})'>×</button>`;
+                div.innerHTML = `<div class='game-info' onclick='loadGame(${i})'><div class='game-date'>${g.type} • ${g.date}</div><div>${g.nameA} vs ${g.nameB}</div><div class='game-score'>${g.totalA} - ${g.totalB}</div>${winTag}</div><button class='btn btn-danger btn-small' onclick='deleteGame(${i})'>×</button>`;
                 list.appendChild(div);
             });
-            statsBox.innerHTML = Object.keys(matchHistoryStats).map(key => {
-                const s = matchHistoryStats[key]; return `<div style="font-size:13px;padding:4px 0;border-bottom:1px solid #dee2e6;"><strong>${key}</strong><br>${s.nameA}: ${s.A} | ${s.nameB}: ${s.B}</div>`;
-            }).join("");
+            statsBox.innerHTML = Object.keys(stats).map(k => `<div style="font-size:13px;padding:4px 0;border-bottom:1px solid #dee2e6;"><strong>${k}</strong><br>${stats[k].nA}: ${stats[k].A} | ${stats[k].nB}: ${stats[k].B}</div>`).join("");
         }
 
         function createNewGame() {
@@ -188,8 +193,8 @@
         function submitRound() {
             const g = games[activeIndex];
             const outA = document.getElementById('chkAOut').checked; const outB = document.getElementById('chkBOut').checked;
-            const natA = parseInt(document.getElementById('inANat').value) || 0; const natB = parseInt(document.getElementById('inBNat').value) || 0;
             if (!outA && !outB) return alert("Who went out?");
+            const natA = parseInt(document.getElementById('inANat').value) || 0; const natB = parseInt(document.getElementById('inBNat').value) || 0;
             if (outA && natA < 1) return alert(g.nameA + " needs 1 Red Canaster.");
             if (outB && natB < 1) return alert(g.nameB + " needs 1 Red Canaster.");
 
@@ -200,19 +205,19 @@
 
             const calc = (d) => (d.nat * g.valNat) + (d.mix * g.valMix) + (d.r3 * 100) + d.cards + (d.out ? g.valOut : 0);
             rData.scoreA = calc(rData.a); rData.scoreB = calc(rData.b);
+            rData.id = editingRoundId || Date.now();
 
             if (editingRoundId !== null) {
                 const idx = g.rounds.findIndex(r => r.id === editingRoundId);
-                rData.id = editingRoundId; g.rounds[idx] = rData;
+                g.rounds[idx] = rData; editingRoundId = null;
             } else {
-                rData.id = Date.now(); g.rounds.push(rData);
+                g.rounds.push(rData);
             }
 
             g.totalA = g.rounds.reduce((s, r) => s + r.scoreA, 0); g.totalB = g.rounds.reduce((s, r) => s + r.scoreB, 0);
             updateActiveUI(); clearInputs(); saveAll();
             if (g.totalA >= g.valWin || g.totalB >= g.valWin) {
-                const winMsg = g.totalA > g.totalB ? g.nameA + " wins (" + g.totalA + ")" : g.nameB + " wins (" + g.totalB + ")";
-                alert("🎉 " + winMsg + "!");
+                alert("🎉 " + (g.totalA > g.totalB ? g.nameA : g.nameB) + " wins with " + Math.max(g.totalA, g.totalB) + "!");
             }
         }
 
@@ -236,7 +241,7 @@
                 runA += r.scoreA; runB += r.scoreB;
                 const winnerName = r.scoreA > r.scoreB ? g.nameA : (r.scoreB > r.scoreA ? g.nameB : "Tie");
                 const div = document.createElement('div'); div.className = 'history-item'; 
-                div.innerHTML = `<div class="history-main"><span>Rd ${i+1}: <strong>${r.scoreA} | ${r.scoreB}</strong> - <span class="winner-tag">${winnerName} Won</span></span><button class='btn btn-warning btn-small' onclick='editRound(${r.id})'>Edit</button></div><div class="history-totals">Total Score: ${g.nameA}: ${runA} | ${g.nameB}: ${runB}</div>`; 
+                div.innerHTML = `<div class="history-main"><span>Rd ${i+1}: <strong>${r.scoreA} | ${r.scoreB}</strong> - <span class="winner-tag">${winnerName} Won</span></span><button class='btn btn-warning btn-small' onclick='editRound(${r.id})'>Edit</button></div><div class="history-totals">Score: ${g.nameA}: ${runA} | ${g.nameB}: ${runB}</div>`; 
                 history.insertBefore(div, history.firstChild); 
             });
         }
@@ -253,7 +258,12 @@
         function importGame(event) {
             const reader = new FileReader();
             reader.onload = function(e) { try { games = JSON.parse(e.target.result); saveAll(); location.reload(); } catch (err) { alert("Invalid file."); } };
-            reader.readAsText(event.target.files);
+            reader.readAsText(event.target.files[0]);
+        }
+        function manualPasteRestore() {
+            const data = prompt("PASTE the backup text here:");
+            if (!data) return;
+            try { games = JSON.parse(data); saveAll(); location.reload(); } catch (e) { alert("Invalid text. Copy the WHOLE text from the file."); }
         }
     </script>
 </body>
