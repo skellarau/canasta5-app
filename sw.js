@@ -1,4 +1,4 @@
-const cacheName = 'canasta-v2';
+const cacheName = 'canasta-v3';
 const assets = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', e => {
