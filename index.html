@@ -20,28 +20,34 @@
         .btn-warning { background: var(--warning); color: #212529; }
         .btn-purple { background: #6f42c1; color: white; }
         .btn-small { padding: 6px 10px; font-size: 12px; width: auto; margin: 0; }
-        .input-group { margin-bottom: 12px; }
-        .label-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; min-height: 20px; }
-        label { font-size: 12px; color: #666; font-weight: bold; }
-        .calc-preview { font-size: 14px; color: var(--info); font-weight: 900; }
+        
+        /* NEW ALIGNMENT */
+        .input-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+        .input-group { flex-grow: 1; }
+        label { display: block; font-size: 11px; color: #666; font-weight: bold; margin-bottom: 2px; }
         input { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 16px; }
+        .calc-preview { font-size: 14px; color: var(--info); font-weight: 900; width: 55px; text-align: right; }
+        
         .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
         .type-toggle { display: flex; background: #e9ecef; border-radius: 8px; padding: 4px; margin-bottom: 15px; }
         .type-btn { flex: 1; padding: 8px; text-align: center; font-size: 14px; font-weight: bold; border-radius: 6px; cursor: pointer; }
         .type-active { background: white; box-shadow: 0 2px 4px rgba(0,0,0,0.1); color: var(--primary); }
-        .game-item { border-bottom: 1px solid #eee; padding: 12px 0; display: flex; justify-content: space-between; align-items: center; }
-        .game-info { flex-grow: 1; cursor: pointer; }
-        .game-date { font-size: 11px; color: #999; }
-        .game-score { font-weight: bold; font-size: 14px; color: var(--primary); }
+        
         .team-col { padding: 5px; }
         .team-col:last-child { border-left: 1px solid #eee; padding-left: 10px; }
-        .out-header { display: flex; align-items: center; justify-content: center; gap: 5px; background: #f8f9fa; padding: 8px; border-radius: 8px; margin-bottom: 10px; border: 1px solid #eee; }
+        .out-header { display: flex; align-items: center; justify-content: center; gap: 5px; background: #f8f9fa; padding: 8px; border-radius: 8px; margin-bottom: 10px; border: 1px solid #eee; cursor: pointer; }
         .out-header h4 { margin: 0; color: var(--primary); font-size: 0.9em; }
+        
+        /* ROUND TOTAL BAR */
+        .round-check-bar { background: #343a40; color: white; border-radius: 8px; padding: 10px; display: flex; justify-content: space-around; font-weight: bold; margin-top: 15px; }
+        .check-score { color: var(--warning); font-size: 1.1em; }
+
+        .game-item { border-bottom: 1px solid #eee; padding: 12px 0; display: flex; justify-content: space-between; align-items: center; }
+        .game-info { flex-grow: 1; cursor: pointer; }
         .history-item { font-size: 12px; border-bottom: 1px solid #eee; padding: 10px 0; display: flex; flex-direction: column; gap: 4px; }
         .history-main { display: flex; justify-content: space-between; align-items: center; }
         .history-totals { font-size: 11px; color: #777; font-style: italic; }
         .editing-mode { background: #fff3cd !important; border: 2px solid #ffeeba !important; }
-        .winner-tag { color: var(--success); font-weight: bold; }
     </style>
 </head>
 <body>
@@ -96,24 +102,36 @@
     <div id="screenActive" class="hidden">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;"><button class="btn btn-warning btn-small" onclick="navTo('screenSummary')">← Home</button><span id="activeGameDate" style="font-size:11px; color:#999;"></span></div>
         <div class="card"><div style="display:flex; justify-content:space-around; font-size:1.8em; font-weight:bold;"><div><span id="labelScoreA">A</span>: <span id="dispTotalA">0</span></div><div><span id="labelScoreB">B</span>: <span id="dispTotalB">0</span></div></div></div>
+        
         <div id="roundEntryCard" class="card">
             <h3 id="entryTitle">Round Entry</h3>
             <div class="grid-2">
+                <!-- Side A -->
                 <div class="team-col">
                     <label class="out-header"><input type="checkbox" id="chkAOut" onchange="exclusiveOut('a')"><h4 id="entryLabelA"></h4></label>
-                    <div class="input-group"><div class="label-row"><label>Red 3s</label><span id="preAR3" class="calc-preview"></span></div><input type="number" id="inAR3" oninput="liveCalc()" placeholder="0"></div>
-                    <div class="input-group"><div class="label-row"><label>Red Canaster</label><span id="preANat" class="calc-preview"></span></div><input type="number" id="inANat" oninput="liveCalc()" placeholder="0"></div>
-                    <div class="input-group"><div class="label-row"><label>Black Canaster</label><span id="preAMix" class="calc-preview"></span></div><input type="number" id="inAMix" oninput="liveCalc()" placeholder="0"></div>
-                    <div class="input-group"><label>Card Pts</label><input type="number" id="inACards" oninput="liveCalc()" placeholder="0"></div>
+                    <div class="input-row"><div class="input-group"><label>Red 3s</label><input type="number" id="inAR3" oninput="liveCalc()" placeholder="0"></div><div id="preAR3" class="calc-preview"></div></div>
+                    <div class="input-row"><div class="input-group"><label>Red Canaster</label><input type="number" id="inANat" oninput="liveCalc()" placeholder="0"></div><div id="preANat" class="calc-preview"></div></div>
+                    <div class="input-row"><div class="input-group"><label>Black Canaster</label><input type="number" id="inAMix" oninput="liveCalc()" placeholder="0"></div><div id="preAMix" class="calc-preview"></div></div>
+                    <div class="input-row"><div class="input-group"><label>Card Pts</label><input type="number" id="inACards" oninput="liveCalc()" placeholder="0"></div><div id="preACards" class="calc-preview"></div></div>
+                    <div id="preAOut" style="font-size:12px; color:var(--success); font-weight:bold; text-align:right;"></div>
                 </div>
+                <!-- Side B -->
                 <div class="team-col">
                     <label class="out-header"><input type="checkbox" id="chkBOut" onchange="exclusiveOut('b')"><h4 id="entryLabelB"></h4></label>
-                    <div class="input-group"><div class="label-row"><label>Red 3s</label><span id="preBR3" class="calc-preview"></span></div><input type="number" id="inBR3" oninput="liveCalc()" placeholder="0"></div>
-                    <div class="input-group"><div class="label-row"><label>Red Canaster</label><span id="preBNat" class="calc-preview"></span></div><input type="number" id="inBNat" oninput="liveCalc()" placeholder="0"></div>
-                    <div class="input-group"><div class="label-row"><label>Black Canaster</label><span id="preBMix" class="calc-preview"></span></div><input type="number" id="inBMix" oninput="liveCalc()" placeholder="0"></div>
-                    <div class="input-group"><label>Card Pts</label><input type="number" id="inBCards" oninput="liveCalc()" placeholder="0"></div>
+                    <div class="input-row"><div class="input-group"><label>Red 3s</label><input type="number" id="inBR3" oninput="liveCalc()" placeholder="0"></div><div id="preBR3" class="calc-preview"></div></div>
+                    <div class="input-row"><div class="input-group"><label>Red Canaster</label><input type="number" id="inBNat" oninput="liveCalc()" placeholder="0"></div><div id="preBNat" class="calc-preview"></div></div>
+                    <div class="input-row"><div class="input-group"><label>Black Canaster</label><input type="number" id="inBMix" oninput="liveCalc()" placeholder="0"></div><div id="preBMix" class="calc-preview"></div></div>
+                    <div class="input-row"><div class="input-group"><label>Card Pts</label><input type="number" id="inBCards" oninput="liveCalc()" placeholder="0"></div><div id="preBCards" class="calc-preview"></div></div>
+                    <div id="preBOut" style="font-size:12px; color:var(--success); font-weight:bold; text-align:right;"></div>
                 </div>
             </div>
+
+            <div class="round-check-bar">
+                <div>Round: <span id="checkTotalA" class="check-score">0</span></div>
+                <div>vs</div>
+                <div>Round: <span id="checkTotalB" class="check-score">0</span></div>
+            </div>
+
             <button id="btnSubmitRound" class="btn btn-primary" onclick="submitRound()">Record Round</button>
             <button id="btnCancelEdit" class="btn btn-warning hidden" onclick="cancelEdit()">Cancel Edit</button>
         </div>
@@ -143,19 +161,33 @@
         }
 
         function liveCalc() {
-            const g = games[activeIndex] || {valNat:350, valMix:250};
-            const updatePre = (id, multiplier) => {
-                const num = parseInt(document.getElementById(id).value) || 0;
-                document.getElementById('pre' + id.substring(2)).innerText = num > 0 ? "+ " + (num * multiplier) : "";
+            const g = games[activeIndex] || {valNat:350, valMix:250, valOut:200};
+            const calcSide = (pre) => {
+                const r3 = (parseInt(document.getElementById('in'+pre+'R3').value) || 0) * 100;
+                const nat = (parseInt(document.getElementById('in'+pre+'Nat').value) || 0) * g.valNat;
+                const mix = (parseInt(document.getElementById('in'+pre+'Mix').value) || 0) * g.valMix;
+                const cards = parseInt(document.getElementById('in'+pre+'Cards').value) || 0;
+                const out = document.getElementById('chk'+pre+'Out').checked ? g.valOut : 0;
+
+                document.getElementById('pre'+pre+'R3').innerText = r3 > 0 ? r3 : "";
+                document.getElementById('pre'+pre+'Nat').innerText = nat > 0 ? nat : "";
+                document.getElementById('pre'+pre+'Mix').innerText = mix > 0 ? mix : "";
+                document.getElementById('pre'+pre+'Cards').innerText = cards != 0 ? cards : "";
+                document.getElementById('pre'+pre+'Out').innerText = out > 0 ? "Went Out: +" + out : "";
+                
+                return r3 + nat + mix + cards + out;
             };
-            updatePre('inAR3', 100); updatePre('inANat', g.valNat); updatePre('inAMix', g.valMix);
-            updatePre('inBR3', 100); updatePre('inBNat', g.valNat); updatePre('inBMix', g.valMix);
+
+            const totalA = calcSide('A');
+            const totalB = calcSide('B');
+            document.getElementById('checkTotalA').innerText = totalA;
+            document.getElementById('checkTotalB').innerText = totalB;
         }
 
         function renderGameList() {
             const list = document.getElementById('gameList');
             const statsBox = document.getElementById('statsBox');
-            list.innerHTML = games.length === 0 ? "<p style='text-align:center;color:#999'>No matches saved.</p>" : "";
+            list.innerHTML = games.length === 0 ? "<p style='text-align:center;color:#999'>No matches.</p>" : "";
             let stats = {};
             games.forEach((g, i) => {
                 const key = `${g.nameA} vs ${g.nameB} (${g.type})`;
@@ -181,13 +213,14 @@
             activeIndex = idx; const g = games[idx];
             document.getElementById('labelScoreA').innerText = g.nameA; document.getElementById('labelScoreB').innerText = g.nameB;
             document.getElementById('entryLabelA').innerText = g.nameA; document.getElementById('entryLabelB').innerText = g.nameB;
-            document.getElementById('activeGameDate').innerText = g.type + " • " + g.date;
+            document.getElementById('activeGameDate').innerText = g.type + " Match • " + g.date;
             cancelEdit(); updateActiveUI(); navTo('screenActive');
         }
 
         function exclusiveOut(who) {
             if (who === 'a' && document.getElementById('chkAOut').checked) document.getElementById('chkBOut').checked = false;
             if (who === 'b' && document.getElementById('chkBOut').checked) document.getElementById('chkAOut').checked = false;
+            liveCalc();
         }
 
         function submitRound() {
@@ -241,7 +274,7 @@
                 runA += r.scoreA; runB += r.scoreB;
                 const winnerName = r.scoreA > r.scoreB ? g.nameA : (r.scoreB > r.scoreA ? g.nameB : "Tie");
                 const div = document.createElement('div'); div.className = 'history-item'; 
-                div.innerHTML = `<div class="history-main"><span>Rd ${i+1}: <strong>${r.scoreA} | ${r.scoreB}</strong> - <span class="winner-tag">${winnerName} Won</span></span><button class='btn btn-warning btn-small' onclick='editRound(${r.id})'>Edit</button></div><div class="history-totals">Score: ${g.nameA}: ${runA} | ${g.nameB}: ${runB}</div>`; 
+                div.innerHTML = `<div class="history-main"><span>Rd ${i+1}: <strong>${r.scoreA} | ${r.scoreB}</strong> - <span style="color:var(--success);font-weight:bold">${winnerName} Won</span></span><button class='btn btn-warning btn-small' onclick='editRound(${r.id})'>Edit</button></div><div class="history-totals">Score: ${g.nameA}: ${runA} | ${g.nameB}: ${runB}</div>`; 
                 history.insertBefore(div, history.firstChild); 
             });
         }
@@ -258,12 +291,12 @@
         function importGame(event) {
             const reader = new FileReader();
             reader.onload = function(e) { try { games = JSON.parse(e.target.result); saveAll(); location.reload(); } catch (err) { alert("Invalid file."); } };
-            reader.readAsText(event.target.files[0]);
+            reader.readAsText(event.target.files);
         }
         function manualPasteRestore() {
             const data = prompt("PASTE the backup text here:");
             if (!data) return;
-            try { games = JSON.parse(data); saveAll(); location.reload(); } catch (e) { alert("Invalid text. Copy the WHOLE text from the file."); }
+            try { games = JSON.parse(data); saveAll(); location.reload(); } catch (e) { alert("Invalid text."); }
         }
     </script>
 </body>
