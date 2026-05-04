@@ -33,7 +33,7 @@
         .game-item { border-bottom: 1px solid #eee; padding: 12px 0; display: flex; justify-content: space-between; align-items: center; }
         .game-info { flex-grow: 1; cursor: pointer; }
         .game-date { font-size: 11px; color: #999; }
-        .game-score { font-weight: bold; font-size: 14px; color: var(--primary); }
+        .game-score { font-weight: bold; font-size: 14px; color: var(--primary); margin-bottom: 2px; }
         .team-col { padding: 5px; }
         .team-col:last-child { border-left: 1px solid #eee; padding-left: 10px; }
         .out-header { display: flex; align-items: center; justify-content: center; gap: 5px; background: #f8f9fa; padding: 8px; border-radius: 8px; margin-bottom: 10px; border: 1px solid #eee; cursor: pointer; }
@@ -43,7 +43,8 @@
         .history-item { font-size: 12px; border-bottom: 1px solid #eee; padding: 10px 0; display: flex; justify-content: space-between; align-items: center; }
         .editing-mode { background: #fff3cd !important; border: 2px solid #ffeeba !important; }
         .stats-row { font-size: 13px; padding: 8px 0; border-bottom: 1px solid #dee2e6; }
-        .winner-tag { color: var(--success); font-weight: bold; }
+        .winner-tag { color: var(--success); font-weight: bold; font-size: 12px; }
+        .history-winner { color: var(--success); font-size: 12px; font-weight: bold; }
     </style>
 </head>
 <body>
@@ -175,22 +176,28 @@
             let matchHistoryStats = {};
 
             games.forEach((g, i) => {
-                // Group by Unique Matchup (e.g., "Anne vs Steve (Singles)")
                 const matchKey = `${g.nameA} vs ${g.nameB} (${g.type})`;
                 if (!matchHistoryStats[matchKey]) matchHistoryStats[matchKey] = { A: 0, B: 0, nameA: g.nameA, nameB: g.nameB };
 
+                let historyWinnerLine = "";
                 if (g.totalA >= g.valWin || g.totalB >= g.valWin) {
+                    const winner = g.totalA > g.totalB ? g.nameA : g.nameB;
                     if (g.totalA > g.totalB) matchHistoryStats[matchKey].A++;
                     else matchHistoryStats[matchKey].B++;
+                    historyWinnerLine = `<div class="history-winner">Winner: ${winner}</div>`;
                 }
 
                 const div = document.createElement('div');
                 div.className = 'game-item';
-                div.innerHTML = `<div class='game-info' onclick='loadGame(${i})'><div class='game-date'>${g.type} • ${g.date}</div><div>${g.nameA} vs ${g.nameB}</div><div class='game-score'>${g.totalA} - ${g.totalB}</div></div><button class='btn btn-danger btn-small' onclick='deleteGame(${i})'>×</button>`;
+                div.innerHTML = `<div class='game-info' onclick='loadGame(${i})'>
+                    <div class='game-date'>${g.type} • ${g.date}</div>
+                    <div>${g.nameA} vs ${g.nameB}</div>
+                    <div class='game-score'>${g.totalA} - ${g.totalB}</div>
+                    ${historyWinnerLine}
+                </div><button class='btn btn-danger btn-small' onclick='deleteGame(${i})'>×</button>`;
                 list.appendChild(div);
             });
 
-            // Render Stats Box
             statsBox.innerHTML = "";
             Object.keys(matchHistoryStats).forEach(key => {
                 const s = matchHistoryStats[key];
@@ -267,7 +274,7 @@
         }
 
         function cancelEdit() { editingRoundId = null; document.getElementById('roundEntryCard').classList.remove('editing-mode'); document.getElementById('btnCancelEdit').classList.add('hidden'); document.getElementById('btnSubmitRound').innerText = "Record Round"; clearInputs(); }
-        function clearInputs() { ['inAR3','inANat','inAMix','inACards','inBR3','inBNat','inBMix','inBCards'].forEach(i => document.getElementById(i).value = ''); document.getElementById('chkAOut').checked = false; document.getElementById('chkBOut').checked = false; document.getElementById('winLabelA').classList.add('hidden'); document.getElementById('winLabelB').classList.add('hidden'); }
+        function clearInputs() { ['inAR3','inANat','inANat','inAMix','inACards','inBR3','inBNat','inBMix','inBCards'].forEach(i => document.getElementById(i).value = ''); document.getElementById('chkAOut').checked = false; document.getElementById('chkBOut').checked = false; document.getElementById('winLabelA').classList.add('hidden'); document.getElementById('winLabelB').classList.add('hidden'); }
         function deleteGame(idx) { if (confirm("Delete match?")) { games.splice(idx, 1); saveAll(); } }
         function saveAll() { localStorage.setItem('canastaProData', JSON.stringify(games)); renderGameList(); }
 
@@ -302,4 +309,3 @@
     </script>
 </body>
 </html>
-
