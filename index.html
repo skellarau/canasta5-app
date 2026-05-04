@@ -235,19 +235,44 @@
         }
 
         function submitRound() {
-            const g = games[activeIndex]; const outA = document.getElementById('chkAOut').checked; const outB = document.getElementById('chkBOut').checked;
-            const natA = parseInt(document.getElementById('inANat').value) || 0; const natB = parseInt(document.getElementById('inBNat').value) || 0;
+            const g = games[activeIndex]; 
+            const outA = document.getElementById('chkAOut').checked; 
+            const outB = document.getElementById('chkBOut').checked;
+            const natA = parseInt(document.getElementById('inANat').value) || 0; 
+            const natB = parseInt(document.getElementById('inBNat').value) || 0;
+
             if (!outA && !outB) return alert("Who went out?");
             if (outA && natA < 1) return alert(g.nameA + " needs 1 Red Canaster.");
             if (outB && natB < 1) return alert(g.nameB + " needs 1 Red Canaster.");
+
             const rData = { a: { r3: parseInt(document.getElementById('inAR3').value) || 0, nat: natA, mix: parseInt(document.getElementById('inAMix').value) || 0, cards: parseInt(document.getElementById('inACards').value) || 0, out: outA }, b: { r3: parseInt(document.getElementById('inBR3').value) || 0, nat: natB, mix: parseInt(document.getElementById('inBMix').value) || 0, cards: parseInt(document.getElementById('inBCards').value) || 0, out: outB } };
+
             const calc = (d) => (d.nat * g.valNat) + (d.mix * g.valMix) + (d.r3 === 4 ? 800 : (d.r3 > 4 ? 800 + (d.r3-4)*100 : d.r3*100)) + d.cards + (d.out ? g.valOut : 0);
             const rA = calc(rData.a); const rB = calc(rData.b);
-            if (editingRoundId !== null) { const idx = g.rounds.findIndex(r => r.id === editingRoundId); g.rounds[idx] = { ...rData, scoreA: rA, scoreB: rB, id: editingRoundId }; editingRoundId = null; }
-            else { g.rounds.push({ ...rData, scoreA: rA, scoreB: rB, id: Date.now() }); }
-            g.totalA = g.rounds.reduce((s, r) => s + r.scoreA, 0); g.totalB = g.rounds.reduce((s, r) => s + r.scoreB, 0);
+
+            if (editingRoundId !== null) { 
+                const idx = g.rounds.findIndex(r => r.id === editingRoundId); 
+                g.rounds[idx] = { ...rData, scoreA: rA, scoreB: rB, id: editingRoundId }; 
+                editingRoundId = null; 
+            } else { 
+                g.rounds.push({ ...rData, scoreA: rA, scoreB: rB, id: Date.now() }); 
+            }
+
+            g.totalA = g.rounds.reduce((s, r) => s + r.scoreA, 0); 
+            g.totalB = g.rounds.reduce((s, r) => s + r.scoreB, 0);
+            
             updateActiveUI(); clearInputs(); saveAll();
-            if (g.totalA >= g.valWin || g.totalB >= g.valWin) alert("🎉 " + (g.totalA >= g.valWin ? g.nameA : g.nameB) + " wins!");
+
+            // UPDATED WINNER LOGIC:
+            if (g.totalA >= g.valWin || g.totalB >= g.valWin) {
+                if (g.totalA > g.totalB) {
+                    alert("🎉 " + g.nameA + " wins with " + g.totalA + " points!");
+                } else if (g.totalB > g.totalA) {
+                    alert("🎉 " + g.nameB + " wins with " + g.totalB + " points!");
+                } else {
+                    alert("It's a TIE at " + g.totalA + "! Play one more round to break the tie.");
+                }
+            }
         }
 
         function editRound(id) {
