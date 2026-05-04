@@ -3,12 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    
-    <!-- iPhone Web App Settings -->
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>Canasta 5 Pro</title>
-
     <style>
         :root { --primary: #007bff; --success: #28a745; --danger: #dc3545; --warning: #ffc107; --bg: #f0f2f5; --card: #ffffff; --info: #17a2b8; --purple: #6f42c1; }
         body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--bg); margin: 0; padding: 10px; color: #333; }
@@ -37,7 +34,6 @@
         .team-col { padding: 5px; }
         .team-col:last-child { border-left: 1px solid #eee; padding-left: 10px; }
         .out-header { display: flex; align-items: center; justify-content: center; gap: 5px; background: #f8f9fa; padding: 8px; border-radius: 8px; margin-bottom: 10px; border: 1px solid #eee; cursor: pointer; }
-        .out-header input { width: auto; cursor: pointer; }
         .out-header h4 { margin: 0; color: var(--primary); font-size: 0.9em; }
         .win-text { color: var(--success); font-weight: bold; margin-left: 4px; }
         .history-item { font-size: 12px; border-bottom: 1px solid #eee; padding: 10px 0; display: flex; flex-direction: column; gap: 5px; }
@@ -51,7 +47,6 @@
 </head>
 <body>
 
-    <!-- SCREEN 1: SETUP -->
     <div id="screenSetup">
         <h1>New Match</h1>
         <div class="card">
@@ -60,7 +55,6 @@
                 <div id="toggleSingles" class="type-btn type-active" onclick="setGameType('Singles')">Singles</div>
                 <div id="togglePairs" class="type-btn" onclick="setGameType('Pairs')">Pairs (Teams)</div>
             </div>
-            
             <h3 id="setupLabelTitle">Player Names</h3>
             <div class="grid-2">
                 <div class="input-group"><label id="setupLabelA">Name 1</label><input type="text" id="setupNameA" value="Anne"></div>
@@ -80,10 +74,9 @@
         </div>
     </div>
 
-    <!-- SCREEN 2: SUMMARY (MAIN MENU) -->
     <div id="screenSummary" class="hidden">
         <h1>Canasta 5 Pro</h1>
-        <div id="statsContainer" class="card" style="background:#e9ecef;">
+        <div class="card" style="background:#e9ecef;">
             <h3 style="margin-bottom:10px; font-size: 14px;">Win Records</h3>
             <div id="statsBox"></div>
         </div>
@@ -93,15 +86,15 @@
         <h3>Match History</h3>
         <div class="card">
             <div id="gameList"></div>
-            <div style="display: flex; gap: 10px; margin-top: 15px;">
-                <button type="button" onclick="exportGame()" class="btn btn-info btn-small" style="flex:1">💾 Backup All</button>
-                <button type="button" onclick="document.getElementById('importFile').click()" class="btn btn-purple btn-small" style="flex:1">📂 Restore All</button>
+            <div style="display: flex; gap: 5px; margin-top: 15px; flex-wrap: wrap;">
+                <button type="button" onclick="exportGame()" class="btn btn-info btn-small" style="flex:1">💾 Backup</button>
+                <button type="button" onclick="document.getElementById('importFile').click()" class="btn btn-purple btn-small" style="flex:1">📂 File Restore</button>
+                <button type="button" onclick="manualRestore()" class="btn btn-warning btn-small" style="flex:1; width: 100%; margin-top: 5px;">⌨ Paste Restore</button>
             </div>
-            <input type="file" id="importFile" class="hidden" accept=".txt,.json" onchange="importGame(event)">
+            <input type="file" id="importFile" class="hidden" accept=".txt" onchange="importGame(event)">
         </div>
     </div>
 
-    <!-- SCREEN 3: ACTIVE SCORING -->
     <div id="screenActive" class="hidden">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
             <button class="btn btn-warning btn-small" onclick="navTo('screenSummary')">← Home</button>
@@ -117,20 +110,14 @@
             <h3 id="entryTitle">Round Entry</h3>
             <div class="grid-2">
                 <div class="team-col">
-                    <label class="out-header">
-                        <input type="checkbox" id="chkAOut" onchange="exclusiveOut('a')">
-                        <h4 id="entryLabelA">Anne</h4><span id="winLabelA" class="win-text hidden">Wins</span>
-                    </label>
+                    <label class="out-header"><input type="checkbox" id="chkAOut" onchange="exclusiveOut('a')"><h4 id="entryLabelA">Anne</h4><span id="winLabelA" class="win-text hidden">Wins</span></label>
                     <div class="input-group"><label style="color:var(--danger); font-weight:bold;">Red 3s</label><input type="number" id="inAR3" placeholder="0" inputmode="numeric"></div>
                     <div class="input-group"><label>Red Canaster</label><input type="number" id="inANat" placeholder="0" inputmode="numeric"></div>
                     <div class="input-group"><label>Black Canaster</label><input type="number" id="inAMix" placeholder="0" inputmode="numeric"></div>
                     <div class="input-group"><label>Card Pts</label><input type="number" id="inACards" placeholder="0" inputmode="numeric"></div>
                 </div>
                 <div class="team-col">
-                    <label class="out-header">
-                        <input type="checkbox" id="chkBOut" onchange="exclusiveOut('b')">
-                        <h4 id="entryLabelB">Steve</h4><span id="winLabelB" class="win-text hidden">Wins</span>
-                    </label>
+                    <label class="out-header"><input type="checkbox" id="chkBOut" onchange="exclusiveOut('b')"><h4 id="entryLabelB">Steve</h4><span id="winLabelB" class="win-text hidden">Wins</span></label>
                     <div class="input-group"><label style="color:var(--danger); font-weight:bold;">Red 3s</label><input type="number" id="inBR3" placeholder="0" inputmode="numeric"></div>
                     <div class="input-group"><label>Red Canaster</label><input type="number" id="inBNat" placeholder="0" inputmode="numeric"></div>
                     <div class="input-group"><label>Black Canaster</label><input type="number" id="inBMix" placeholder="0" inputmode="numeric"></div>
@@ -152,8 +139,9 @@
         window.onload = function() {
             try {
                 const saved = localStorage.getItem('canastaProData');
-                if (saved) { games = JSON.parse(saved); renderGameList(); navTo('screenSummary'); }
-            } catch (e) { console.error("Local storage error."); }
+                if (saved) { games = JSON.parse(saved); renderGameList(); }
+            } catch (e) { console.error("Memory Error"); }
+            navTo('screenSummary');
         };
 
         function navTo(screenId) {
@@ -168,6 +156,8 @@
             document.getElementById('togglePairs').className = 'type-btn' + (type === 'Pairs' ? ' type-active' : '');
             if (type === 'Pairs') { document.getElementById('setupNameA').value = 'Kellar'; document.getElementById('setupNameB').value = 'Collins'; }
             else { document.getElementById('setupNameA').value = 'Anne'; document.getElementById('setupNameB').value = 'Steve'; }
+            document.getElementById('setupLabelA').innerText = type === 'Singles' ? 'Name 1' : 'Team 1';
+            document.getElementById('setupLabelB').innerText = type === 'Singles' ? 'Name 2' : 'Team 2';
         }
 
         function renderGameList() {
@@ -176,27 +166,18 @@
             list.innerHTML = games.length === 0 ? "<p style='text-align:center;color:#999'>No matches saved.</p>" : "";
             
             let matchHistoryStats = {};
-
             games.forEach((g, i) => {
                 const matchKey = `${g.nameA} vs ${g.nameB} (${g.type})`;
                 if (!matchHistoryStats[matchKey]) matchHistoryStats[matchKey] = { A: 0, B: 0, nameA: g.nameA, nameB: g.nameB };
-
                 let historyWinnerLine = "";
                 if (g.totalA >= g.valWin || g.totalB >= g.valWin) {
                     const winner = g.totalA > g.totalB ? g.nameA : g.nameB;
-                    if (g.totalA > g.totalB) matchHistoryStats[matchKey].A++;
-                    else matchHistoryStats[matchKey].B++;
+                    if (g.totalA > g.totalB) matchHistoryStats[matchKey].A++; else matchHistoryStats[matchKey].B++;
                     historyWinnerLine = `<div class="history-winner">Winner: ${winner}</div>`;
                 }
-
                 const div = document.createElement('div');
                 div.className = 'game-item';
-                div.innerHTML = `<div class='game-info' onclick='loadGame(${i})'>
-                    <div class='game-date'>${g.type} • ${g.date}</div>
-                    <div>${g.nameA} vs ${g.nameB}</div>
-                    <div class='game-score'>${g.totalA} - ${g.totalB}</div>
-                    ${historyWinnerLine}
-                </div><button class='btn btn-danger btn-small' onclick='deleteGame(${i})'>×</button>`;
+                div.innerHTML = `<div class='game-info' onclick='loadGame(${i})'><div class='game-date'>${g.type} • ${g.date}</div><div>${g.nameA} vs ${g.nameB}</div><div class='game-score'>${g.totalA} - ${g.totalB}</div>${historyWinnerLine}</div><button class='btn btn-danger btn-small' onclick='deleteGame(${i})'>×</button>`;
                 list.appendChild(div);
             });
 
@@ -224,10 +205,8 @@
         }
 
         function exclusiveOut(who) {
-            const chkA = document.getElementById('chkAOut');
-            const chkB = document.getElementById('chkBOut');
-            const winA = document.getElementById('winLabelA');
-            const winB = document.getElementById('winLabelB');
+            const chkA = document.getElementById('chkAOut'); const chkB = document.getElementById('chkBOut');
+            const winA = document.getElementById('winLabelA'); const winB = document.getElementById('winLabelB');
             if (who === 'a' && chkA.checked) chkB.checked = false;
             if (who === 'b' && chkB.checked) chkA.checked = false;
             chkA.checked ? winA.classList.remove('hidden') : winA.classList.add('hidden');
@@ -235,43 +214,22 @@
         }
 
         function submitRound() {
-            const g = games[activeIndex]; 
-            const outA = document.getElementById('chkAOut').checked; 
-            const outB = document.getElementById('chkBOut').checked;
-            const natA = parseInt(document.getElementById('inANat').value) || 0; 
-            const natB = parseInt(document.getElementById('inBNat').value) || 0;
-
+            const g = games[activeIndex]; const outA = document.getElementById('chkAOut').checked; const outB = document.getElementById('chkBOut').checked;
+            const natA = parseInt(document.getElementById('inANat').value) || 0; const natB = parseInt(document.getElementById('inBNat').value) || 0;
             if (!outA && !outB) return alert("Who went out?");
             if (outA && natA < 1) return alert(g.nameA + " needs 1 Red Canaster.");
             if (outB && natB < 1) return alert(g.nameB + " needs 1 Red Canaster.");
-
             const rData = { a: { r3: parseInt(document.getElementById('inAR3').value) || 0, nat: natA, mix: parseInt(document.getElementById('inAMix').value) || 0, cards: parseInt(document.getElementById('inACards').value) || 0, out: outA }, b: { r3: parseInt(document.getElementById('inBR3').value) || 0, nat: natB, mix: parseInt(document.getElementById('inBMix').value) || 0, cards: parseInt(document.getElementById('inBCards').value) || 0, out: outB } };
-
             const calc = (d) => (d.nat * g.valNat) + (d.mix * g.valMix) + (d.r3 === 4 ? 800 : (d.r3 > 4 ? 800 + (d.r3-4)*100 : d.r3*100)) + d.cards + (d.out ? g.valOut : 0);
             const rA = calc(rData.a); const rB = calc(rData.b);
-
-            if (editingRoundId !== null) { 
-                const idx = g.rounds.findIndex(r => r.id === editingRoundId); 
-                g.rounds[idx] = { ...rData, scoreA: rA, scoreB: rB, id: editingRoundId }; 
-                editingRoundId = null; 
-            } else { 
-                g.rounds.push({ ...rData, scoreA: rA, scoreB: rB, id: Date.now() }); 
-            }
-
-            g.totalA = g.rounds.reduce((s, r) => s + r.scoreA, 0); 
-            g.totalB = g.rounds.reduce((s, r) => s + r.scoreB, 0);
-            
+            if (editingRoundId !== null) { const idx = g.rounds.findIndex(r => r.id === editingRoundId); g.rounds[idx] = { ...rData, scoreA: rA, scoreB: rB, id: editingRoundId }; editingRoundId = null; }
+            else { g.rounds.push({ ...rData, scoreA: rA, scoreB: rB, id: Date.now() }); }
+            g.totalA = g.rounds.reduce((s, r) => s + r.scoreA, 0); g.totalB = g.rounds.reduce((s, r) => s + r.scoreB, 0);
             updateActiveUI(); clearInputs(); saveAll();
-
-            // UPDATED WINNER LOGIC:
             if (g.totalA >= g.valWin || g.totalB >= g.valWin) {
-                if (g.totalA > g.totalB) {
-                    alert("🎉 " + g.nameA + " wins with " + g.totalA + " points!");
-                } else if (g.totalB > g.totalA) {
-                    alert("🎉 " + g.nameB + " wins with " + g.totalB + " points!");
-                } else {
-                    alert("It's a TIE at " + g.totalA + "! Play one more round to break the tie.");
-                }
+                if (g.totalA > g.totalB) alert("🎉 " + g.nameA + " wins with " + g.totalA + "!");
+                else if (g.totalB > g.totalA) alert("🎉 " + g.nameB + " wins with " + g.totalB + "!");
+                else alert("It's a TIE!");
             }
         }
 
@@ -288,31 +246,15 @@
         }
 
         function updateActiveUI() {
-            const g = games[activeIndex]; 
-            document.getElementById('dispTotalA').innerText = g.totalA; 
-            document.getElementById('dispTotalB').innerText = g.totalB;
+            const g = games[activeIndex]; document.getElementById('dispTotalA').innerText = g.totalA; document.getElementById('dispTotalB').innerText = g.totalB;
             const history = document.getElementById('roundHistory'); history.innerHTML = "";
-            
-            let runTotalA = 0;
-            let runTotalB = 0;
-
+            let runA = 0; let runB = 0;
             g.rounds.forEach((r, i) => { 
-                runTotalA += r.scoreA;
-                runTotalB += r.scoreB;
-                
-                const originalIdx = i + 1; 
+                runA += r.scoreA; runB += r.scoreB;
                 const winnerName = r.scoreA > r.scoreB ? g.nameA : (r.scoreB > r.scoreA ? g.nameB : "Tie");
-                
-                const div = document.createElement('div'); 
-                div.className = 'history-item'; 
-                div.innerHTML = `
-                    <div class="history-main">
-                        <span>Rd ${originalIdx}: <strong>${r.scoreA} | ${r.scoreB}</strong> - <span class="winner-tag">${winnerName} Won</span></span>
-                        <button class='btn btn-warning btn-small' onclick='editRound(${r.id})'>Edit</button>
-                    </div>
-                    <div class="history-totals">Running Total: ${g.nameA}: ${runTotalA} | ${g.nameB}: ${runTotalB}</div>
-                `; 
-                history.insertBefore(div, history.firstChild); // Keep newest on top
+                const div = document.createElement('div'); div.className = 'history-item'; 
+                div.innerHTML = `<div class="history-main"><span>Rd ${i+1}: <strong>${r.scoreA} | ${r.scoreB}</strong> - <span class="winner-tag">${winnerName} Won</span></span><button class='btn btn-warning btn-small' onclick='editRound(${r.id})'>Edit</button></div><div class="history-totals">Running Total: ${g.nameA}: ${runA} | ${g.nameB}: ${runB}</div>`; 
+                history.insertBefore(div, history.firstChild); 
             });
         }
 
@@ -322,32 +264,31 @@
         function saveAll() { localStorage.setItem('canastaProData', JSON.stringify(games)); renderGameList(); }
 
         function exportGame() {
-            const data = localStorage.getItem('canastaProData');
-            if (!data) return alert("No history found.");
-            const blob = new Blob([data], { type: "text/plain" });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            const dateStr = new Date().toLocaleDateString().replace(/\//g,'-');
-            a.href = url; a.download = `canasta_backup_${dateStr}.txt`;
-            document.body.appendChild(a); a.click();
-            document.body.removeChild(a); URL.revokeObjectURL(url);
+            const data = localStorage.getItem('canastaProData'); if (!data) return alert("No history!");
+            const blob = new Blob([data], { type: "text/plain" }); const url = URL.createObjectURL(blob);
+            const a = document.createElement("a"); a.href = url; a.download = "canasta_backup.txt";
+            document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
         }
 
         function importGame(event) {
-            const file = event.target.files;
-            if (!file) return;
             const reader = new FileReader();
             reader.onload = function(e) {
                 try {
                     const imported = JSON.parse(e.target.result);
-                    if (confirm("Restore history?")) {
-                        games = imported; saveAll(); renderGameList();
-                        alert("Restored."); location.reload();
-                    }
+                    if (confirm("Restore from file? This replaces current data.")) { games = imported; saveAll(); location.reload(); }
                 } catch (err) { alert("Invalid file."); }
-                event.target.value = ""; 
             };
-            reader.readAsText(file);
+            reader.readAsText(event.target.files[0]);
+            event.target.value = "";
+        }
+
+        function manualRestore() {
+            const data = prompt("PASTE the backup text here:");
+            if (!data) return;
+            try {
+                const imported = JSON.parse(data);
+                if (confirm("Restore from text? This replaces current data.")) { games = imported; saveAll(); location.reload(); }
+            } catch (e) { alert("Invalid text."); }
         }
     </script>
 </body>
