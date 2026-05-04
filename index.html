@@ -3,9 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <link rel="manifest" href="manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>Canasta 5 Pro</title>
     <style>
-        :root { --primary: #007bff; --success: #28a745; --danger: #dc3545; --warning: #ffc107; --bg: #f0f2f5; --card: #ffffff; --info: #17a2b8; }
+        :root { --primary: #007bff; --success: #28a745; --danger: #dc3545; --warning: #ffc107; --bg: #f0f2f5; --card: #ffffff; --info: #d00; }
         body { font-family: -apple-system, sans-serif; background: var(--bg); margin: 0; padding: 10px; color: #333; }
         .hidden { display: none !important; }
         .card { background: var(--card); padding: 15px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 15px; }
@@ -16,13 +19,10 @@
         .btn-danger { background: var(--danger); color: white; }
         .btn-warning { background: var(--warning); color: #212529; }
         .btn-small { padding: 6px 10px; font-size: 12px; width: auto; margin: 0; }
-        
-        /* IMPROVED CALC LABELS */
         .input-group { margin-bottom: 12px; }
-        .label-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; min-height: 18px; }
+        .label-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; min-height: 20px; }
         label { font-size: 12px; color: #666; font-weight: bold; }
-        .calc-preview { font-size: 13px; color: #d00; font-weight: 800; background: #fee; padding: 2px 5px; border-radius: 4px; }
-        
+        .calc-preview { font-size: 14px; color: var(--info); font-weight: 900; }
         input { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 16px; }
         .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
         .type-toggle { display: flex; background: #e9ecef; border-radius: 8px; padding: 4px; margin-bottom: 15px; }
@@ -34,7 +34,7 @@
         .game-score { font-weight: bold; font-size: 14px; color: var(--primary); }
         .team-col { padding: 5px; }
         .team-col:last-child { border-left: 1px solid #eee; padding-left: 10px; }
-        .out-header { display: flex; align-items: center; justify-content: center; gap: 5px; background: #f8f9fa; padding: 8px; border-radius: 8px; margin-bottom: 10px; border: 1px solid #eee; }
+        .out-header { display: flex; align-items: center; justify-content: center; gap: 5px; background: #f8f9fa; padding: 8px; border-radius: 8px; margin-bottom: 10px; border: 1px solid #eee; cursor: pointer; }
         .out-header h4 { margin: 0; color: var(--primary); font-size: 0.9em; }
         .history-item { font-size: 12px; border-bottom: 1px solid #eee; padding: 10px 0; display: flex; flex-direction: column; gap: 4px; }
         .history-main { display: flex; justify-content: space-between; align-items: center; }
@@ -61,8 +61,8 @@
         <div class="card">
             <h3>Settings</h3>
             <div class="grid-2">
-                <div class="input-group"><label>Red Bonus</label><input type="number" id="setupValNat" value="350"></div>
-                <div class="input-group"><label>Black Bonus</label><input type="number" id="setupValMix" value="250"></div>
+                <div class="input-group"><label>Red Canaster</label><input type="number" id="setupValNat" value="350"></div>
+                <div class="input-group"><label>Black Canaster</label><input type="number" id="setupValMix" value="250"></div>
                 <div class="input-group"><label>Out Bonus</label><input type="number" id="setupValOut" value="200"></div>
                 <div class="input-group"><label>Goal</label><input type="number" id="setupValWin" value="10000"></div>
             </div>
@@ -87,17 +87,17 @@
             <div class="grid-2">
                 <div class="team-col">
                     <label class="out-header"><input type="checkbox" id="chkAOut" onchange="exclusiveOut('a')"><h4 id="entryLabelA"></h4></label>
-                    <div class="input-group"><div class="label-row"><label>Red 3s</label><span id="preAR3" class="calc-preview"></span></div><input type="number" id="inAR3" onkeyup="liveCalc()" onchange="liveCalc()" placeholder="0"></div>
-                    <div class="input-group"><div class="label-row"><label>Red Canaster</label><span id="preANat" class="calc-preview"></span></div><input type="number" id="inANat" onkeyup="liveCalc()" onchange="liveCalc()" placeholder="0"></div>
-                    <div class="input-group"><div class="label-row"><label>Black Canaster</label><span id="preAMix" class="calc-preview"></span></div><input type="number" id="inAMix" onkeyup="liveCalc()" onchange="liveCalc()" placeholder="0"></div>
-                    <div class="input-group"><label>Card Pts</label><input type="number" id="inACards" onkeyup="liveCalc()" onchange="liveCalc()" placeholder="0"></div>
+                    <div class="input-group"><div class="label-row"><label>Red 3s</label><span id="preAR3" class="calc-preview"></span></div><input type="number" id="inAR3" oninput="liveCalc()" placeholder="0"></div>
+                    <div class="input-group"><div class="label-row"><label>Red Canaster</label><span id="preANat" class="calc-preview"></span></div><input type="number" id="inANat" oninput="liveCalc()" placeholder="0"></div>
+                    <div class="input-group"><div class="label-row"><label>Black Canaster</label><span id="preAMix" class="calc-preview"></span></div><input type="number" id="inAMix" oninput="liveCalc()" placeholder="0"></div>
+                    <div class="input-group"><label>Card Pts</label><input type="number" id="inACards" oninput="liveCalc()" placeholder="0"></div>
                 </div>
                 <div class="team-col">
                     <label class="out-header"><input type="checkbox" id="chkBOut" onchange="exclusiveOut('b')"><h4 id="entryLabelB"></h4></label>
-                    <div class="input-group"><div class="label-row"><label>Red 3s</label><span id="preBR3" class="calc-preview"></span></div><input type="number" id="inBR3" onkeyup="liveCalc()" onchange="liveCalc()" placeholder="0"></div>
-                    <div class="input-group"><div class="label-row"><label>Red Canaster</label><span id="preBNat" class="calc-preview"></span></div><input type="number" id="inBNat" onkeyup="liveCalc()" onchange="liveCalc()" placeholder="0"></div>
-                    <div class="input-group"><div class="label-row"><label>Black Canaster</label><span id="preBMix" class="calc-preview"></span></div><input type="number" id="inBMix" onkeyup="liveCalc()" onchange="liveCalc()" placeholder="0"></div>
-                    <div class="input-group"><label>Card Pts</label><input type="number" id="inBCards" onkeyup="liveCalc()" onchange="liveCalc()" placeholder="0"></div>
+                    <div class="input-group"><div class="label-row"><label>Red 3s</label><span id="preBR3" class="calc-preview"></span></div><input type="number" id="inBR3" oninput="liveCalc()" placeholder="0"></div>
+                    <div class="input-group"><div class="label-row"><label>Red Canaster</label><span id="preBNat" class="calc-preview"></span></div><input type="number" id="inBNat" oninput="liveCalc()" placeholder="0"></div>
+                    <div class="input-group"><div class="label-row"><label>Black Canaster</label><span id="preBMix" class="calc-preview"></span></div><input type="number" id="inBMix" oninput="liveCalc()" placeholder="0"></div>
+                    <div class="input-group"><label>Card Pts</label><input type="number" id="inBCards" oninput="liveCalc()" placeholder="0"></div>
                 </div>
             </div>
             <button id="btnSubmitRound" class="btn btn-primary" onclick="submitRound()">Record Round</button>
@@ -132,16 +132,16 @@
 
         function liveCalc() {
             const g = games[activeIndex] || {valNat:350, valMix:250};
-            const r3Points = (c) => c == 4 ? 800 : (c > 4 ? 800 + (c - 4) * 100 : c * 100);
             
             const updatePre = (id, multiplier) => {
                 const num = parseInt(document.getElementById(id).value) || 0;
                 const displayId = 'pre' + id.substring(2);
-                document.getElementById(displayId).innerText = num > 0 ? "+ " + (multiplier ? num * multiplier : r3Points(num)) : "";
+                document.getElementById(displayId).innerText = num > 0 ? "+ " + (num * multiplier) : "";
             };
 
-            updatePre('inAR3', 0); updatePre('inANat', g.valNat); updatePre('inAMix', g.valMix);
-            updatePre('inBR3', 0); updatePre('inBNat', g.valNat); updatePre('inBMix', g.valMix);
+            // Simplified: Red 3s are always 100 each now
+            updatePre('inAR3', 100); updatePre('inANat', g.valNat); updatePre('inAMix', g.valMix);
+            updatePre('inBR3', 100); updatePre('inBNat', g.valNat); updatePre('inBMix', g.valMix);
         }
 
         function renderGameList() {
@@ -198,7 +198,7 @@
                 b: { r3: parseInt(document.getElementById('inBR3').value) || 0, nat: natB, mix: parseInt(document.getElementById('inBMix').value) || 0, cards: parseInt(document.getElementById('inBCards').value) || 0, out: outB }
             };
 
-            const calc = (d) => (d.nat * g.valNat) + (d.mix * g.valMix) + (d.r3 == 4 ? 800 : (d.r3 > 4 ? 800 + (d.r3-4)*100 : d.r3*100)) + d.cards + (d.out ? g.valOut : 0);
+            const calc = (d) => (d.nat * g.valNat) + (d.mix * g.valMix) + (d.r3 * 100) + d.cards + (d.out ? g.valOut : 0);
             rData.scoreA = calc(rData.a); rData.scoreB = calc(rData.b);
 
             if (editingRoundId !== null) {
@@ -211,8 +211,8 @@
             g.totalA = g.rounds.reduce((s, r) => s + r.scoreA, 0); g.totalB = g.rounds.reduce((s, r) => s + r.scoreB, 0);
             updateActiveUI(); clearInputs(); saveAll();
             if (g.totalA >= g.valWin || g.totalB >= g.valWin) {
-                const winner = g.totalA > g.totalB ? g.nameA : g.nameB;
-                alert("🎉 " + winner + " wins!");
+                const winMsg = g.totalA > g.totalB ? g.nameA + " wins (" + g.totalA + ")" : g.nameB + " wins (" + g.totalB + ")";
+                alert("🎉 " + winMsg + "!");
             }
         }
 
