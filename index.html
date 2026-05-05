@@ -37,10 +37,17 @@
         .check-score { color: var(--warning); font-size: 1.1em; }
         #helpModal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center; z-index: 1000; }
         .modal-content { background: white; width: 92%; max-height: 90%; border-radius: 15px; padding: 20px; overflow-y: auto; box-shadow: 0 5px 20px rgba(0,0,0,0.3); }
+        .modal-content h3 { color: var(--primary); border-bottom: 2px solid #eee; padding-bottom: 10px; text-align: left; }
+        .modal-content h4 { margin: 15px 0 5px 0; color: #333; }
+        .help-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 5px; }
+        .help-table th, .help-table td { border: 1px solid #eee; padding: 6px; text-align: left; }
+        .help-table th { background: #f8f9fa; }
         .close-modal { width: 100%; padding: 12px; background: var(--dark); color: white; border: none; border-radius: 8px; font-weight: bold; margin-top: 15px; }
         .game-item { border-bottom: 1px solid #eee; padding: 12px 0; display: flex; justify-content: space-between; align-items: center; }
         .history-item { font-size: 12px; border-bottom: 1px solid #eee; padding: 10px 0; display: flex; flex-direction: column; gap: 4px; }
         .history-main { display: flex; justify-content: space-between; align-items: center; }
+        .history-totals { font-size: 11px; color: #777; font-style: italic; }
+        .editing-mode { background: #fff3cd !important; border: 2px solid #ffeeba !important; }
         .stats-row { font-size: 13px; padding: 6px 0; border-bottom: 1px solid #dee2e6; }
     </style>
 </head>
@@ -51,7 +58,8 @@
         <div class="card" style="background:#e9ecef;"><h3 style="font-size:14px; margin-bottom:10px;">Scoreboard</h3><div id="statsBox"></div></div>
         <div class="card"><button class="btn btn-success" onclick="navTo('screenSetup')">+ Start New Match</button></div>
         <h3>Match History</h3>
-        <div class="card"><div id="gameList"></div>
+        <div class="card">
+            <div id="gameList"></div>
             <div style="display:flex; flex-direction: column; gap:10px; margin-top:15px;">
                 <button onclick="exportGame()" class="btn btn-primary btn-small">💾 Backup All History</button>
                 <div class="grid-2">
@@ -121,9 +129,9 @@
         let config = { Singles: { nA: "Player 1", nB: "Player 2", win: 8000 }, Pairs: { nA: "Team 1", nB: "Team 2", win: 10000 }, nat: 350, mix: 250, out: 200 };
 
         const helpData = {
-            home: "<h3>Home Screen</h3><ul><li><b>Scoreboard:</b> Records all-time wins.</li><li><b>Match History:</b> Tap to play; X to delete.</li></ul>",
-            setup: "<h3>New Match</h3><ul><li><b>Rules:</b> App remembers your point settings and names automatically.</li></ul>",
-            entry: "<h3>Round Entry</h3><ul><li><b>Card Pts:</b> Subtract cards in hand if you didn't go out.</li></ul>"
+            home: "<h3>Home Screen</h3><ul><li><b>Scoreboard:</b> Tracks all-time win/loss records for unique player pairings.</li><li><b>+ Start New Match:</b> Begin a fresh game of Singles or Pairs.</li><li><b>Match History:</b> Chronological list of all saved games. Tap any game to re-open.</li><li><b>Backup/Restore:</b> Tools to save data to a file or move history to a new device.</li></ul>",
+            setup: "<h3>New Match & Rules</h3><ul><li><b>Game Type:</b> Singles (Goal: 8,000) or Pairs (Goal: 10,000).</li><li><b>Confirm Settings:</b> Verify win threshold and bonus values before starting.</li></ul><h4>Scoring Rules</h4><table class='help-table'><tr><th>Item</th><th>Points</th></tr><tr><td>Red 3s (1-5)</td><td>100 each</td></tr><tr><td>Red 3s (All 6)</td><td>1200 total</td></tr><tr><td>Red Canaster</td><td>350</td></tr><tr><td>Black Canaster</td><td>250</td></tr><tr><td>Out Bonus</td><td>200</td></tr></table><h4>Opening Requirements</h4><table class='help-table'><tr><th>Score</th><th>Minimum</th></tr><tr><td>Negative</td><td>Nil</td></tr><tr><td>0 - 1,495</td><td>50</td></tr><tr><td>1,500 - 2,995</td><td>90</td></tr><tr><td>3,000+</td><td>120</td></tr></table>",
+            entry: "<h3>Round Entry</h3><ul><li><b>Open Req:</b> Shows exactly how many points the player needs to open based on their current score.</li><li><b>Card Pts:</b> Enter final calculated value of all melded cards. <b>Important:</b> The player who did not go out must subtract the value of cards still in their hand.</li><li><b>Won Checkbox (OUT):</b> Tick for the winner. Requires at least 1 Red Canaster.</li><li><b>Total Bar:</b> Shows the calculated round sum for verification before recording.</li></ul>"
         };
 
         window.onload = () => { 
@@ -201,7 +209,7 @@
             const g = { id: Date.now(), type: currentGameType, nameA: document.getElementById('setupNameA').value, nameB: document.getElementById('setupNameB').value, valNat: config.nat, valMix: config.mix, valOut: config.out, valWin: config[currentGameType].win, rounds: [], totalA: 0, totalB: 0, date: new Date().toLocaleDateString() }; 
             games.unshift(g); saveAll(); loadGame(0); 
         }
-        
+
         function loadGame(idx) { activeIndex = idx; const g = games[idx]; document.getElementById('labelScoreA').innerText = g.nameA; document.getElementById('labelScoreB').innerText = g.nameB; document.getElementById('entryLabelA').innerText = g.nameA; document.getElementById('entryLabelB').innerText = g.nameB; document.getElementById('activeGameDate').innerText = g.type + " Match • " + g.date; document.getElementById('openReqA').innerText = "Needs " + getOpenReq(g.totalA) + " to open"; document.getElementById('openReqB').innerText = "Needs " + getOpenReq(g.totalB) + " to open"; cancelEdit(); updateActiveUI(); navTo('screenActive'); }
         function exclusiveOut(who) { if (who === 'a' && document.getElementById('chkAOut').checked) document.getElementById('chkBOut').checked = false; if (who === 'b' && document.getElementById('chkBOut').checked) document.getElementById('chkAOut').checked = false; liveCalc(); }
 
