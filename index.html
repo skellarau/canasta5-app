@@ -20,71 +20,42 @@
         .btn-warning { background: var(--warning); color: #212529; }
         .btn-purple { background: #6f42c1; color: white; }
         .btn-small { padding: 6px 10px; font-size: 12px; width: auto; margin: 0; }
-        
-        /* NEW ALIGNMENT */
         .input-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
         .input-group { flex-grow: 1; }
         label { display: block; font-size: 11px; color: #666; font-weight: bold; margin-bottom: 2px; }
         input { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 16px; }
         .calc-preview { font-size: 14px; color: var(--info); font-weight: 900; width: 55px; text-align: right; }
-        
         .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
         .type-toggle { display: flex; background: #e9ecef; border-radius: 8px; padding: 4px; margin-bottom: 15px; }
         .type-btn { flex: 1; padding: 8px; text-align: center; font-size: 14px; font-weight: bold; border-radius: 6px; cursor: pointer; }
         .type-active { background: white; box-shadow: 0 2px 4px rgba(0,0,0,0.1); color: var(--primary); }
-        
         .team-col { padding: 5px; }
         .team-col:last-child { border-left: 1px solid #eee; padding-left: 10px; }
         .out-header { display: flex; align-items: center; justify-content: center; gap: 5px; background: #f8f9fa; padding: 8px; border-radius: 8px; margin-bottom: 10px; border: 1px solid #eee; cursor: pointer; }
         .out-header h4 { margin: 0; color: var(--primary); font-size: 0.9em; }
-        
-        /* ROUND TOTAL BAR */
         .round-check-bar { background: #343a40; color: white; border-radius: 8px; padding: 10px; display: flex; justify-content: space-around; font-weight: bold; margin-top: 15px; }
         .check-score { color: var(--warning); font-size: 1.1em; }
-
         .game-item { border-bottom: 1px solid #eee; padding: 12px 0; display: flex; justify-content: space-between; align-items: center; }
-        .game-info { flex-grow: 1; cursor: pointer; }
         .history-item { font-size: 12px; border-bottom: 1px solid #eee; padding: 10px 0; display: flex; flex-direction: column; gap: 4px; }
         .history-main { display: flex; justify-content: space-between; align-items: center; }
         .history-totals { font-size: 11px; color: #777; font-style: italic; }
         .editing-mode { background: #fff3cd !important; border: 2px solid #ffeeba !important; }
+        .stats-row { font-size: 13px; padding: 6px 0; border-bottom: 1px solid #dee2e6; }
     </style>
 </head>
 <body>
 
-    <!-- SCREEN 1: SETUP -->
-    <div id="screenSetup">
-        <h1>New Game</h1>
-        <div class="card">
-            <h3>Game Type</h3>
-            <div class="type-toggle">
-                <div id="toggleSingles" class="type-btn type-active" onclick="setGameType('Singles')">Singles</div>
-                <div id="togglePairs" class="type-btn" onclick="setGameType('Pairs')">Pairs</div>
-            </div>
-            <div class="grid-2">
-                <div class="input-group"><label id="setupLabelA">Name 1</label><input type="text" id="setupNameA" value="Anne"></div>
-                <div class="input-group"><label id="setupLabelB">Name 2</label><input type="text" id="setupNameB" value="Steve"></div>
-            </div>
-        </div>
-        <div class="card">
-            <h3>Settings</h3>
-            <div class="grid-2">
-                <div class="input-group"><label>Red Bonus</label><input type="number" id="setupValNat" value="350"></div>
-                <div class="input-group"><label>Black Bonus</label><input type="number" id="setupValMix" value="250"></div>
-                <div class="input-group"><label>Out Bonus</label><input type="number" id="setupValOut" value="200"></div>
-                <div class="input-group"><label>Goal</label><input type="number" id="setupValWin" value="10000"></div>
-            </div>
-            <button class="btn btn-success" onclick="createNewGame()">Create Game</button>
-            <button class="btn btn-primary" onclick="navTo('screenSummary')">Cancel</button>
-        </div>
-    </div>
-
-    <!-- SCREEN 2: SUMMARY -->
-    <div id="screenSummary" class="hidden">
+    <!-- SCREEN 1: SUMMARY (HOME) -->
+    <div id="screenSummary">
         <h1>Canasta 5 Pro</h1>
-        <div class="card" style="background:#e9ecef;"><h3 style="font-size:14px;margin-bottom:10px;">Win Records</h3><div id="statsBox"></div></div>
-        <div class="card"><button class="btn btn-success" onclick="navTo('screenSetup')">+ Start New Game</button></div>
-        <h3>Game History</h3>
+        <div class="card" style="background:#e9ecef;">
+            <h3 style="font-size:14px; margin-bottom:10px;">Scoreboard</h3>
+            <div id="statsBox"></div>
+        </div>
+        <div class="card">
+            <button class="btn btn-success" onclick="navTo('screenSetup')">+ Start New Match</button>
+        </div>
+        <h3>Match History</h3>
         <div class="card">
             <div id="gameList"></div>
             <div style="display:flex; flex-direction: column; gap:10px; margin-top:15px;">
@@ -98,40 +69,70 @@
         </div>
     </div>
 
-    <!-- SCREEN 3: ACTIVE GAME -->
+    <!-- SCREEN 2: SETUP -->
+    <div id="screenSetup" class="hidden">
+        <h1>New Match</h1>
+        <div class="card">
+            <h3>Select Game Type</h3>
+            <div class="type-toggle">
+                <div id="toggleSingles" class="type-btn type-active" onclick="setGameType('Singles')">Singles</div>
+                <div id="togglePairs" class="type-btn" onclick="setGameType('Pairs')">Pairs</div>
+            </div>
+            <div class="grid-2">
+                <div class="input-group"><label id="setupLabelA">Name 1</label><input type="text" id="setupNameA" value="Anne"></div>
+                <div class="input-group"><label id="setupLabelB">Name 2</label><input type="text" id="setupNameB" value="Steve"></div>
+            </div>
+        </div>
+        <div class="card">
+            <h3>Confirm Settings</h3>
+            <div class="grid-2">
+                <div class="input-group"><label>Red Bonus</label><input type="number" id="setupValNat" value="350"></div>
+                <div class="input-group"><label>Black Bonus</label><input type="number" id="setupValMix" value="250"></div>
+                <div class="input-group"><label>Out Bonus</label><input type="number" id="setupValOut" value="200"></div>
+                <div class="input-group"><label>Goal</label><input type="number" id="setupValWin" value="10000"></div>
+            </div>
+            <button class="btn btn-success" onclick="createNewGame()">Create New Game</button>
+            <button class="btn btn-primary" onclick="navTo('screenSummary')">Cancel</button>
+        </div>
+    </div>
+
+    <!-- SCREEN 3: ACTIVE SCORING -->
     <div id="screenActive" class="hidden">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;"><button class="btn btn-warning btn-small" onclick="navTo('screenSummary')">← Home</button><span id="activeGameDate" style="font-size:11px; color:#999;"></span></div>
-        <div class="card"><div style="display:flex; justify-content:space-around; font-size:1.8em; font-weight:bold;"><div><span id="labelScoreA">A</span>: <span id="dispTotalA">0</span></div><div><span id="labelScoreB">B</span>: <span id="dispTotalB">0</span></div></div></div>
-        
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <button class="btn btn-warning btn-small" onclick="navTo('screenSummary')">← Home</button>
+            <span id="activeGameDate" style="font-size:11px; color:#999;"></span>
+        </div>
+        <div class="card">
+            <div style="display:flex; justify-content:space-around; font-size:1.8em; font-weight:bold;">
+                <div><span id="labelScoreA">A</span>: <span id="dispTotalA">0</span></div>
+                <div><span id="labelScoreB">B</span>: <span id="dispTotalB">0</span></div>
+            </div>
+        </div>
         <div id="roundEntryCard" class="card">
             <h3 id="entryTitle">Round Entry</h3>
             <div class="grid-2">
-                <!-- Side A -->
                 <div class="team-col">
                     <label class="out-header"><input type="checkbox" id="chkAOut" onchange="exclusiveOut('a')"><h4 id="entryLabelA"></h4></label>
-                    <div class="input-row"><div class="input-group"><label>Red 3s</label><input type="number" id="inAR3" oninput="liveCalc()" placeholder="0"></div><div id="preAR3" class="calc-preview"></div></div>
-                    <div class="input-row"><div class="input-group"><label>Red Canaster</label><input type="number" id="inANat" oninput="liveCalc()" placeholder="0"></div><div id="preANat" class="calc-preview"></div></div>
-                    <div class="input-row"><div class="input-group"><label>Black Canaster</label><input type="number" id="inAMix" oninput="liveCalc()" placeholder="0"></div><div id="preAMix" class="calc-preview"></div></div>
-                    <div class="input-row"><div class="input-group"><label>Card Pts</label><input type="number" id="inACards" oninput="liveCalc()" placeholder="0"></div><div id="preACards" class="calc-preview"></div></div>
-                    <div id="preAOut" style="font-size:12px; color:var(--success); font-weight:bold; text-align:right;"></div>
+                    <div class="input-row"><div class="input-group"><label>Red 3s</label><input type="number" id="inAR3" oninput="liveCalc()" placeholder="0" inputmode="numeric"></div><div id="preAR3" class="calc-preview"></div></div>
+                    <div class="input-row"><div class="input-group"><label>Red Canaster</label><input type="number" id="inANat" oninput="liveCalc()" placeholder="0" inputmode="numeric"></div><div id="preANat" class="calc-preview"></div></div>
+                    <div class="input-row"><div class="input-group"><label>Black Canaster</label><input type="number" id="inAMix" oninput="liveCalc()" placeholder="0" inputmode="numeric"></div><div id="preAMix" class="calc-preview"></div></div>
+                    <div class="input-row"><div class="input-group"><label>Card Pts</label><input type="number" id="inACards" oninput="liveCalc()" placeholder="0" inputmode="numeric"></div><div id="preACards" class="calc-preview"></div></div>
+                    <div id="preAOut" style="font-size:11px; color:var(--success); font-weight:bold; text-align:right;"></div>
                 </div>
-                <!-- Side B -->
                 <div class="team-col">
                     <label class="out-header"><input type="checkbox" id="chkBOut" onchange="exclusiveOut('b')"><h4 id="entryLabelB"></h4></label>
-                    <div class="input-row"><div class="input-group"><label>Red 3s</label><input type="number" id="inBR3" oninput="liveCalc()" placeholder="0"></div><div id="preBR3" class="calc-preview"></div></div>
-                    <div class="input-row"><div class="input-group"><label>Red Canaster</label><input type="number" id="inBNat" oninput="liveCalc()" placeholder="0"></div><div id="preBNat" class="calc-preview"></div></div>
-                    <div class="input-row"><div class="input-group"><label>Black Canaster</label><input type="number" id="inBMix" oninput="liveCalc()" placeholder="0"></div><div id="preBMix" class="calc-preview"></div></div>
-                    <div class="input-row"><div class="input-group"><label>Card Pts</label><input type="number" id="inBCards" oninput="liveCalc()" placeholder="0"></div><div id="preBCards" class="calc-preview"></div></div>
-                    <div id="preBOut" style="font-size:12px; color:var(--success); font-weight:bold; text-align:right;"></div>
+                    <div class="input-row"><div class="input-group"><label>Red 3s</label><input type="number" id="inBR3" oninput="liveCalc()" placeholder="0" inputmode="numeric"></div><div id="preBR3" class="calc-preview"></div></div>
+                    <div class="input-row"><div class="input-group"><label>Red Canaster</label><input type="number" id="inBNat" oninput="liveCalc()" placeholder="0" inputmode="numeric"></div><div id="preBNat" class="calc-preview"></div></div>
+                    <div class="input-row"><div class="input-group"><label>Black Canaster</label><input type="number" id="inBMix" oninput="liveCalc()" placeholder="0" inputmode="numeric"></div><div id="preBMix" class="calc-preview"></div></div>
+                    <div class="input-row"><div class="input-group"><label>Card Pts</label><input type="number" id="inBCards" oninput="liveCalc()" placeholder="0" inputmode="numeric"></div><div id="preBCards" class="calc-preview"></div></div>
+                    <div id="preBOut" style="font-size:11px; color:var(--success); font-weight:bold; text-align:right;"></div>
                 </div>
             </div>
-
             <div class="round-check-bar">
                 <div>Total: <span id="checkTotalA" class="check-score">0</span></div>
                 <div>vs</div>
                 <div>Total: <span id="checkTotalB" class="check-score">0</span></div>
             </div>
-
             <button id="btnSubmitRound" class="btn btn-primary" onclick="submitRound()">Record Round</button>
             <button id="btnCancelEdit" class="btn btn-warning hidden" onclick="cancelEdit()">Cancel Edit</button>
         </div>
@@ -140,54 +141,43 @@
 
     <script>
         let games = []; let activeIndex = -1; let editingRoundId = null; let currentGameType = 'Singles';
-
         window.onload = function() {
             try { const saved = localStorage.getItem('canastaProData'); if (saved) games = JSON.parse(saved); renderGameList(); } catch (e) {}
-            navTo('screenSummary');
         };
-
         function navTo(screenId) {
             ['screenSetup', 'screenSummary', 'screenActive'].forEach(s => document.getElementById(s).classList.add('hidden'));
-            document.getElementById(screenId).classList.remove('hidden');
-            window.scrollTo(0,0);
+            document.getElementById(screenId).classList.remove('hidden'); window.scrollTo(0,0);
         }
-
         function setGameType(type) {
             currentGameType = type;
             document.getElementById('toggleSingles').className = 'type-btn' + (type === 'Singles' ? ' type-active' : '');
             document.getElementById('togglePairs').className = 'type-btn' + (type === 'Pairs' ? ' type-active' : '');
-            if (type === 'Pairs') { document.getElementById('setupNameA').value = 'Kellar'; document.getElementById('setupNameB').value = 'Collins'; }
-            else { document.getElementById('setupNameA').value = 'Anne'; document.getElementById('setupNameB').value = 'Steve'; }
+            document.getElementById('setupLabelA').innerText = type === 'Singles' ? 'Name 1' : 'Team 1';
+            document.getElementById('setupLabelB').innerText = type === 'Singles' ? 'Name 2' : 'Team 2';
+            document.getElementById('setupNameA').value = type === 'Pairs' ? 'Kellar' : 'Anne';
+            document.getElementById('setupNameB').value = type === 'Pairs' ? 'Collins' : 'Steve';
         }
-
         function liveCalc() {
             const g = games[activeIndex] || {valNat:350, valMix:250, valOut:200};
-            const calcSide = (pre) => {
-                const r3 = (parseInt(document.getElementById('in'+pre+'R3').value) || 0) * 100;
-                const nat = (parseInt(document.getElementById('in'+pre+'Nat').value) || 0) * g.valNat;
-                const mix = (parseInt(document.getElementById('in'+pre+'Mix').value) || 0) * g.valMix;
-                const cards = parseInt(document.getElementById('in'+pre+'Cards').value) || 0;
-                const out = document.getElementById('chk'+pre+'Out').checked ? g.valOut : 0;
-
-                document.getElementById('pre'+pre+'R3').innerText = r3 > 0 ? r3 : "";
-                document.getElementById('pre'+pre+'Nat').innerText = nat > 0 ? nat : "";
-                document.getElementById('pre'+pre+'Mix').innerText = mix > 0 ? mix : "";
-                document.getElementById('pre'+pre+'Cards').innerText = cards != 0 ? cards : "";
-                document.getElementById('pre'+pre+'Out').innerText = out > 0 ? "Went Out: +" + out : "";
-                
+            const calcSide = (p) => {
+                const r3 = (parseInt(document.getElementById('in'+p+'R3').value) || 0) * 100;
+                const nat = (parseInt(document.getElementById('in'+p+'Nat').value) || 0) * g.valNat;
+                const mix = (parseInt(document.getElementById('in'+p+'Mix').value) || 0) * g.valMix;
+                const cards = parseInt(document.getElementById('in'+p+'Cards').value) || 0;
+                const out = document.getElementById('chk'+p+'Out').checked ? g.valOut : 0;
+                document.getElementById('pre'+p+'R3').innerText = r3 > 0 ? r3 : "";
+                document.getElementById('pre'+p+'Nat').innerText = nat > 0 ? nat : "";
+                document.getElementById('pre'+p+'Mix').innerText = mix > 0 ? mix : "";
+                document.getElementById('pre'+p+'Cards').innerText = cards != 0 ? cards : "";
+                document.getElementById('pre'+p+'Out').innerText = out > 0 ? "OUT: +"+out : "";
                 return r3 + nat + mix + cards + out;
             };
-
-            const totalA = calcSide('A');
-            const totalB = calcSide('B');
-            document.getElementById('checkTotalA').innerText = totalA;
-            document.getElementById('checkTotalB').innerText = totalB;
+            document.getElementById('checkTotalA').innerText = calcSide('A');
+            document.getElementById('checkTotalB').innerText = calcSide('B');
         }
-
         function renderGameList() {
-            const list = document.getElementById('gameList');
-            const statsBox = document.getElementById('statsBox');
-            list.innerHTML = games.length === 0 ? "<p style='text-align:center;color:#999'>No matches.</p>" : "";
+            const list = document.getElementById('gameList'); const statsBox = document.getElementById('statsBox');
+            list.innerHTML = games.length === 0 ? "<p style='text-align:center;color:#999'>No matches saved.</p>" : "";
             let stats = {};
             games.forEach((g, i) => {
                 const key = `${g.nameA} vs ${g.nameB} (${g.type})`;
@@ -201,59 +191,40 @@
                 div.innerHTML = `<div class='game-info' onclick='loadGame(${i})'><div class='game-date'>${g.type} • ${g.date}</div><div>${g.nameA} vs ${g.nameB}</div><div class='game-score'>${g.totalA} - ${g.totalB}</div>${winTag}</div><button class='btn btn-danger btn-small' onclick='deleteGame(${i})'>×</button>`;
                 list.appendChild(div);
             });
-            statsBox.innerHTML = Object.keys(stats).map(k => `<div style="font-size:13px;padding:4px 0;border-bottom:1px solid #dee2e6;"><strong>${k}</strong><br>${stats[k].nA}: ${stats[k].A} | ${stats[k].nB}: ${stats[k].B}</div>`).join("");
+            statsBox.innerHTML = Object.keys(stats).map(k => `<div class='stats-row'><strong>${k}</strong><br>${stats[k].nA}: ${stats[k].A} | ${stats[k].nB}: ${stats[k].B}</div>`).join("");
         }
-
         function createNewGame() {
             const g = { id: Date.now(), type: currentGameType, date: new Date().toLocaleString([], {month:'short', day:'numeric', hour:'2-digit', minute:'2-digit'}), nameA: document.getElementById('setupNameA').value || 'A', nameB: document.getElementById('setupNameB').value || 'B', valNat: parseInt(document.getElementById('setupValNat').value) || 350, valMix: parseInt(document.getElementById('setupValMix').value) || 250, valOut: parseInt(document.getElementById('setupValOut').value) || 200, valWin: parseInt(document.getElementById('setupValWin').value) || 10000, rounds: [], totalA: 0, totalB: 0 };
             games.unshift(g); saveAll(); loadGame(0);
         }
-
         function loadGame(idx) {
             activeIndex = idx; const g = games[idx];
             document.getElementById('labelScoreA').innerText = g.nameA; document.getElementById('labelScoreB').innerText = g.nameB;
             document.getElementById('entryLabelA').innerText = g.nameA; document.getElementById('entryLabelB').innerText = g.nameB;
-            document.getElementById('activeGameDate').innerText = g.type + " Game • " + g.date;
+            document.getElementById('activeGameDate').innerText = g.type + " Match • " + g.date;
             cancelEdit(); updateActiveUI(); navTo('screenActive');
         }
-
         function exclusiveOut(who) {
             if (who === 'a' && document.getElementById('chkAOut').checked) document.getElementById('chkBOut').checked = false;
             if (who === 'b' && document.getElementById('chkBOut').checked) document.getElementById('chkAOut').checked = false;
             liveCalc();
         }
-
         function submitRound() {
-            const g = games[activeIndex];
-            const outA = document.getElementById('chkAOut').checked; const outB = document.getElementById('chkBOut').checked;
-            if (!outA && !outB) return alert("Who went out?");
+            const g = games[activeIndex]; const outA = document.getElementById('chkAOut').checked; const outB = document.getElementById('chkBOut').checked;
             const natA = parseInt(document.getElementById('inANat').value) || 0; const natB = parseInt(document.getElementById('inBNat').value) || 0;
-            if (outA && natA < 1) return alert(g.nameA + " needs 1 Red Canaster.");
-            if (outB && natB < 1) return alert(g.nameB + " needs 1 Red Canaster.");
-
-            const rData = { 
-                a: { r3: parseInt(document.getElementById('inAR3').value) || 0, nat: natA, mix: parseInt(document.getElementById('inAMix').value) || 0, cards: parseInt(document.getElementById('inACards').value) || 0, out: outA },
-                b: { r3: parseInt(document.getElementById('inBR3').value) || 0, nat: natB, mix: parseInt(document.getElementById('inBMix').value) || 0, cards: parseInt(document.getElementById('inBCards').value) || 0, out: outB }
-            };
-
+            if (!outA && !outB) return alert("Who went out?");
+            if (outA && natA < 1) return alert(g.nameA + " needs 1 Red Canaster to go out.");
+            if (outB && natB < 1) return alert(g.nameB + " needs 1 Red Canaster to go out.");
+            const rData = { a: { r3: parseInt(document.getElementById('inAR3').value) || 0, nat: natA, mix: parseInt(document.getElementById('inAMix').value) || 0, cards: parseInt(document.getElementById('inACards').value) || 0, out: outA }, b: { r3: parseInt(document.getElementById('inBR3').value) || 0, nat: natB, mix: parseInt(document.getElementById('inBMix').value) || 0, cards: parseInt(document.getElementById('inBCards').value) || 0, out: outB } };
             const calc = (d) => (d.nat * g.valNat) + (d.mix * g.valMix) + (d.r3 * 100) + d.cards + (d.out ? g.valOut : 0);
             rData.scoreA = calc(rData.a); rData.scoreB = calc(rData.b);
             rData.id = editingRoundId || Date.now();
-
-            if (editingRoundId !== null) {
-                const idx = g.rounds.findIndex(r => r.id === editingRoundId);
-                g.rounds[idx] = rData; editingRoundId = null;
-            } else {
-                g.rounds.push(rData);
-            }
-
+            if (editingRoundId !== null) { const idx = g.rounds.findIndex(r => r.id === editingRoundId); g.rounds[idx] = rData; editingRoundId = null; }
+            else { g.rounds.push(rData); }
             g.totalA = g.rounds.reduce((s, r) => s + r.scoreA, 0); g.totalB = g.rounds.reduce((s, r) => s + r.scoreB, 0);
             updateActiveUI(); clearInputs(); saveAll();
-            if (g.totalA >= g.valWin || g.totalB >= g.valWin) {
-                alert("🎉 " + (g.totalA > g.totalB ? g.nameA : g.nameB) + " wins with " + Math.max(g.totalA, g.totalB) + "!");
-            }
+            if (g.totalA >= g.valWin || g.totalB >= g.valWin) alert("🎉 " + (g.totalA > g.totalB ? g.nameA : g.nameB) + " wins with " + Math.max(g.totalA, g.totalB) + "!");
         }
-
         function editRound(id) {
             const g = games[activeIndex]; const r = g.rounds.find(round => round.id === id);
             editingRoundId = id; document.getElementById('roundEntryCard').classList.add('editing-mode');
@@ -265,23 +236,21 @@
             document.getElementById('inBCards').value = r.b.cards || ''; document.getElementById('chkBOut').checked = r.b.out;
             liveCalc(); window.scrollTo(0,0);
         }
-
         function updateActiveUI() {
             const g = games[activeIndex]; document.getElementById('dispTotalA').innerText = g.totalA; document.getElementById('dispTotalB').innerText = g.totalB;
             const history = document.getElementById('roundHistory'); history.innerHTML = "";
             let runA = 0; let runB = 0;
             g.rounds.forEach((r, i) => { 
                 runA += r.scoreA; runB += r.scoreB;
-                const winnerName = r.scoreA > r.scoreB ? g.nameA : (r.scoreB > r.scoreA ? g.nameB : "Tie");
+                const winName = r.scoreA > r.scoreB ? g.nameA : (r.scoreB > r.scoreA ? g.nameB : "Tie");
                 const div = document.createElement('div'); div.className = 'history-item'; 
-                div.innerHTML = `<div class="history-main"><span>Rd ${i+1}: <strong>${r.scoreA} | ${r.scoreB}</strong> - <span style="color:var(--success);font-weight:bold">${winnerName} Won</span></span><button class='btn btn-warning btn-small' onclick='editRound(${r.id})'>Edit</button></div><div class="history-totals">Score: ${g.nameA}: ${runA} | ${g.nameB}: ${runB}</div>`; 
+                div.innerHTML = `<div class="history-main"><span>Rd ${i+1}: <strong>${r.scoreA} | ${r.scoreB}</strong> - <span style="color:var(--success);font-weight:bold">${winName} Won</span></span><button class='btn btn-warning btn-small' onclick='editRound(${r.id})'>Edit</button></div><div class="history-totals">Score: ${g.nameA}: ${runA} | ${g.nameB}: ${runB}</div>`; 
                 history.insertBefore(div, history.firstChild); 
             });
         }
-
         function cancelEdit() { editingRoundId = null; document.getElementById('roundEntryCard').classList.remove('editing-mode'); document.getElementById('btnCancelEdit').classList.add('hidden'); document.getElementById('btnSubmitRound').innerText = "Record Round"; clearInputs(); }
         function clearInputs() { ['inAR3','inANat','inAMix','inACards','inBR3','inBNat','inBMix','inBCards'].forEach(i => document.getElementById(i).value = ''); document.getElementById('chkAOut').checked = false; document.getElementById('chkBOut').checked = false; liveCalc(); }
-        function deleteGame(idx) { if (confirm("Delete Game?")) { games.splice(idx, 1); saveAll(); } }
+        function deleteGame(idx) { if (confirm("Delete match?")) { games.splice(idx, 1); saveAll(); } }
         function saveAll() { localStorage.setItem('canastaProData', JSON.stringify(games)); renderGameList(); }
         function exportGame() {
             const data = localStorage.getItem('canastaProData'); if (!data) return alert("No history!");
@@ -294,7 +263,7 @@
             reader.readAsText(event.target.files);
         }
         function manualPasteRestore() {
-            const data = prompt("PASTE the backup text here:");
+            const data = prompt("PASTE backup text here:");
             if (!data) return;
             try { games = JSON.parse(data); saveAll(); location.reload(); } catch (e) { alert("Invalid text."); }
         }
