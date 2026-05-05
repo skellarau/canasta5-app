@@ -8,11 +8,15 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>Canasta 5 Pro</title>
     <style>
-        :root { --primary: #007bff; --success: #28a745; --danger: #dc3545; --warning: #ffc107; --bg: #f0f2f5; --card: #ffffff; --info: #d00; --muted: #6c757d; }
+        :root { --primary: #007bff; --success: #28a745; --danger: #dc3545; --warning: #ffc107; --bg: #f0f2f5; --card: #ffffff; --info: #d00; --muted: #6c757d; --dark: #343a40; }
         body { font-family: -apple-system, sans-serif; background: var(--bg); margin: 0; padding: 10px; color: #333; }
         .hidden { display: none !important; }
-        .card { background: var(--card); padding: 15px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 15px; }
+        .card { background: var(--card); padding: 15px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 15px; position: relative; }
         h1, h2, h3 { margin-top: 0; text-align: center; }
+        
+        .header-row { display: flex; justify-content: center; align-items: center; position: relative; margin-bottom: 15px; }
+        .help-trigger { position: absolute; right: 0; top: 0; background: var(--muted); color: white; border-radius: 50%; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; font-weight: bold; cursor: pointer; border: none; font-size: 18px; }
+
         .btn { width: 100%; padding: 12px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 16px; margin-top: 10px; }
         .btn-primary { background: var(--primary); color: white; }
         .btn-success { background: var(--success); color: white; }
@@ -20,22 +24,35 @@
         .btn-warning { background: var(--warning); color: #212529; }
         .btn-purple { background: #6f42c1; color: white; }
         .btn-small { padding: 6px 10px; font-size: 12px; width: auto; margin: 0; }
+
         .input-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
         .input-group { flex-grow: 1; }
         label { display: block; font-size: 11px; color: #666; font-weight: bold; margin-bottom: 2px; }
         input { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 16px; }
         .calc-preview { font-size: 14px; color: var(--info); font-weight: 900; width: 55px; text-align: right; }
+        
         .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
         .type-toggle { display: flex; background: #e9ecef; border-radius: 8px; padding: 4px; margin-bottom: 15px; }
         .type-btn { flex: 1; padding: 8px; text-align: center; font-size: 14px; font-weight: bold; border-radius: 6px; cursor: pointer; }
         .type-active { background: white; box-shadow: 0 2px 4px rgba(0,0,0,0.1); color: var(--primary); }
+        
         .team-col { padding: 5px; }
         .team-col:last-child { border-left: 1px solid #eee; padding-left: 10px; }
         .out-header { display: flex; align-items: center; justify-content: center; gap: 5px; background: #f8f9fa; padding: 4px; border-radius: 8px; margin-bottom: 4px; border: 1px solid #eee; cursor: pointer; }
         .out-header h4 { margin: 0; color: var(--primary); font-size: 0.9em; }
         .open-req { text-align: center; font-size: 10px; color: var(--muted); font-weight: bold; margin-bottom: 10px; text-transform: uppercase; }
-        .round-check-bar { background: #343a40; color: white; border-radius: 8px; padding: 10px; display: flex; justify-content: space-around; font-weight: bold; margin-top: 15px; }
+        
+        .round-check-bar { background: var(--dark); color: white; border-radius: 8px; padding: 10px; display: flex; justify-content: space-around; font-weight: bold; margin-top: 15px; }
         .check-score { color: var(--warning); font-size: 1.1em; }
+
+        /* HELP MODAL */
+        #helpModal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center; z-index: 1000; }
+        .modal-content { background: white; width: 90%; max-height: 80%; border-radius: 15px; padding: 20px; overflow-y: auto; position: relative; box-shadow: 0 5px 20px rgba(0,0,0,0.3); }
+        .modal-content h3 { color: var(--primary); border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        .modal-content ul { padding-left: 20px; font-size: 14px; line-height: 1.5; }
+        .modal-content li { margin-bottom: 10px; }
+        .close-modal { width: 100%; padding: 12px; background: var(--dark); color: white; border: none; border-radius: 8px; font-weight: bold; margin-top: 15px; }
+
         .game-item { border-bottom: 1px solid #eee; padding: 12px 0; display: flex; justify-content: space-between; align-items: center; }
         .history-item { font-size: 12px; border-bottom: 1px solid #eee; padding: 10px 0; display: flex; flex-direction: column; gap: 4px; }
         .history-main { display: flex; justify-content: space-between; align-items: center; }
@@ -46,10 +63,19 @@
 </head>
 <body>
 
+    <!-- SCREEN 1: SUMMARY (HOME) -->
     <div id="screenSummary">
-        <h1>Canasta 5 Pro</h1>
-        <div class="card" style="background:#e9ecef;"><h3 style="font-size:14px; margin-bottom:10px;">Scoreboard</h3><div id="statsBox"></div></div>
-        <div class="card"><button class="btn btn-success" onclick="navTo('screenSetup')">+ Start New Match</button></div>
+        <div class="header-row">
+            <h1>Canasta 5 Pro</h1>
+            <button class="help-trigger" onclick="showHelp('home')">?</button>
+        </div>
+        <div class="card" style="background:#e9ecef;">
+            <h3 style="font-size:14px; margin-bottom:10px;">Scoreboard</h3>
+            <div id="statsBox"></div>
+        </div>
+        <div class="card">
+            <button class="btn btn-success" onclick="navTo('screenSetup')">+ Start New Match</button>
+        </div>
         <h3>Match History</h3>
         <div class="card">
             <div id="gameList"></div>
@@ -64,11 +90,18 @@
         </div>
     </div>
 
+    <!-- SCREEN 2: SETUP -->
     <div id="screenSetup" class="hidden">
-        <h1>New Match</h1>
+        <div class="header-row">
+            <h1>New Match</h1>
+            <button class="help-trigger" onclick="showHelp('setup')">?</button>
+        </div>
         <div class="card">
             <h3>Select Game Type</h3>
-            <div class="type-toggle"><div id="toggleSingles" class="type-btn type-active" onclick="setGameType('Singles')">Singles</div><div id="togglePairs" class="type-btn" onclick="setGameType('Pairs')">Pairs</div></div>
+            <div class="type-toggle">
+                <div id="toggleSingles" class="type-btn type-active" onclick="setGameType('Singles')">Singles</div>
+                <div id="togglePairs" class="type-btn" onclick="setGameType('Pairs')">Pairs</div>
+            </div>
             <div class="grid-2">
                 <div class="input-group"><label id="setupLabelA">Name 1</label><input type="text" id="setupNameA" value="Anne"></div>
                 <div class="input-group"><label id="setupLabelB">Name 2</label><input type="text" id="setupNameB" value="Steve"></div>
@@ -87,9 +120,19 @@
         </div>
     </div>
 
+    <!-- SCREEN 3: ACTIVE SCORING -->
     <div id="screenActive" class="hidden">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;"><button class="btn btn-warning btn-small" onclick="navTo('screenSummary')">← Home</button><span id="activeGameDate" style="font-size:11px; color:#999;"></span></div>
-        <div class="card"><div style="display:flex; justify-content:space-around; font-size:1.8em; font-weight:bold;"><div><span id="labelScoreA">A</span>: <span id="dispTotalA">0</span></div><div><span id="labelScoreB">B</span>: <span id="dispTotalB">0</span></div></div></div>
+        <div class="header-row">
+            <button class="btn btn-warning btn-small" onclick="navTo('screenSummary')" style="position:absolute; left:0; top:0;">← Home</button>
+            <span id="activeGameDate" style="font-size:11px; color:#999;"></span>
+            <button class="help-trigger" onclick="showHelp('entry')">?</button>
+        </div>
+        <div class="card">
+            <div style="display:flex; justify-content:space-around; font-size:1.8em; font-weight:bold;">
+                <div><span id="labelScoreA">A</span>: <span id="dispTotalA">0</span></div>
+                <div><span id="labelScoreB">B</span>: <span id="dispTotalB">0</span></div>
+            </div>
+        </div>
         <div id="roundEntryCard" class="card">
             <h3 id="entryTitle">Round Entry</h3>
             <div class="grid-2">
@@ -119,11 +162,34 @@
         <div class="card"><h3>Round History</h3><div id="roundHistory"></div></div>
     </div>
 
+    <!-- HELP MODAL -->
+    <div id="helpModal" class="hidden">
+        <div class="modal-content">
+            <h3 id="helpTitle">Help Guide</h3>
+            <div id="helpText"></div>
+            <button class="close-modal" onclick="closeHelp()">Close</button>
+        </div>
+    </div>
+
     <script>
         let games = []; let activeIndex = -1; let editingRoundId = null; let currentGameType = 'Singles';
-        window.onload = function() { try { const saved = localStorage.getItem('canastaProData'); if (saved) games = JSON.parse(saved); renderGameList(); } catch (e) {} };
-        function navTo(screenId) { ['screenSetup', 'screenSummary', 'screenActive'].forEach(s => document.getElementById(s).classList.add('hidden')); document.getElementById(screenId).classList.remove('hidden'); window.scrollTo(0,0); }
         
+        const helpData = {
+            home: "<h3>Home Screen</h3><ul><li><b>Scoreboard:</b> Tracks all-time win/loss records for unique player pairings.</li><li><b>+ Start New Match:</b> Begin a fresh game of Singles or Pairs.</li><li><b>Match History:</b> Tap any game to continue play or tap the red X to delete.</li><li><b>Backup/Restore:</b> Save history to a file or move data to a new device.</li></ul>",
+            setup: "<h3>New Match</h3><ul><li><b>Select Game Type:</b> Singles sets the win goal to 8,000. Pairs sets it to 10,000.</li><li><b>Player Names:</b> The app tracks Scoreboard stats based on these exact names.</li><li><b>Confirm Settings:</b> Verify the Goal and Bonus points before starting.</li></ul>",
+            entry: "<h3>Round Entry</h3><ul><li><b>Open Requirements:</b> Shows exactly how many points the player needs to open their first meld.</li><li><b>Data Entry:</b> Enter counts for Red 3s and Canasters. Enter value for Card Pts.</li><li><b>Won Checkbox (OUT):</b> Ticking this adds +200. (Requires at least 1 Red Canaster).</li><li><b>Total Bar:</b> Shows the calculated round sum. Verify this matches your tally before recording.</li><li><b>Edit:</b> Tap any round in history to fix mistakes.</li></ul>"
+        };
+
+        window.onload = function() { try { const saved = localStorage.getItem('canastaProData'); if (saved) games = JSON.parse(saved); renderGameList(); } catch (e) {} };
+        
+        function showHelp(key) { document.getElementById('helpText').innerHTML = helpData[key]; document.getElementById('helpModal').classList.remove('hidden'); }
+        function closeHelp() { document.getElementById('helpModal').classList.add('hidden'); }
+        
+        function navTo(screenId) { 
+            ['screenSetup', 'screenSummary', 'screenActive'].forEach(s => document.getElementById(s).classList.add('hidden')); 
+            document.getElementById(screenId).classList.remove('hidden'); window.scrollTo(0,0); 
+        }
+
         function setGameType(type) { 
             currentGameType = type; 
             document.getElementById('toggleSingles').className = 'type-btn' + (type === 'Singles' ? ' type-active' : ''); 
@@ -132,16 +198,10 @@
             document.getElementById('setupLabelB').innerText = type === 'Singles' ? 'Name 2' : 'Team 2'; 
             document.getElementById('setupNameA').value = type === 'Pairs' ? 'Kellar' : 'Anne'; 
             document.getElementById('setupNameB').value = type === 'Pairs' ? 'Collins' : 'Steve';
-            // Update Goal based on type
             document.getElementById('setupValWin').value = type === 'Pairs' ? '10000' : '8000';
         }
 
-        function getOpenReq(score) {
-            if (score < 0) return "Nil";
-            if (score <= 1495) return "50";
-            if (score <= 2995) return "90";
-            return "120";
-        }
+        function getOpenReq(score) { if (score < 0) return "Nil"; if (score <= 1495) return "50"; if (score <= 2995) return "90"; return "120"; }
         function calcRed3Value(count) { if (count === 6) return 1200; return count * 100; }
 
         function liveCalc() {
