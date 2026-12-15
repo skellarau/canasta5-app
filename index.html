@@ -161,6 +161,7 @@
                 </div>
             </div>
             <div class="round-check-bar"><div>Total: <span id="checkTotalA" class="check-score">0</span></div><div>vs</div><div>Total: <span id="checkTotalB" class="check-score">0</span></div></div>
+            <div id="noOutNote" class="open-req" style="margin:10px 0 0;">Nobody ticked as out - no out bonus</div>
             <button id="btnSubmitRound" class="btn btn-primary" onclick="submitRound()">Record Round</button>
             <button id="btnCancelEdit" class="btn btn-warning hidden" onclick="cancelEdit()">Cancel Edit</button>
         </div>
@@ -181,8 +182,8 @@
         
         const helpData = {
             home: "<h3>Home Screen</h3><ul><li><b>Scoreboard:</b> Tracks all-time win/loss records for unique player pairings.</li><li><b>+ Start New Match:</b> Begin a fresh game of Singles or Pairs.</li><li><b>Match History:</b> Chronological list of all saved games. Tap any game to re-open.</li><li><b>Backup/Restore:</b> Tools to save data to a file or move history to a new device.</li></ul>",
-            setup: "<h3>New Match & Rules</h3><ul><li><b>Game Type:</b> Singles (Goal: 8,000) or Pairs (Goal: 10,000).</li><li><b>Confirm Settings:</b> Verify win threshold and bonus values before starting.</li></ul><h4>Scoring Rules</h4><table class='help-table'><tr><th>Item</th><th>Points</th></tr><tr><td>Red 3s (1-5)</td><td>100 each</td></tr><tr><td>Red 3s (All 6)</td><td>1200 total</td></tr><tr><td>Red Canaster</td><td>500</td></tr><tr><td>Black Canaster</td><td>300</td></tr><tr><td>Out Bonus</td><td>200</td></tr></table><h4>Opening Requirements</h4><table class='help-table'><tr><th>Score</th><th>Minimum</th></tr><tr><td>Negative</td><td>Nil</td></tr><tr><td>0 - 1,495</td><td>50</td></tr><tr><td>1,500 - 2,995</td><td>90</td></tr><tr><td>3,000+</td><td>120</td></tr></table>",
-            entry: "<h3>Round Entry</h3><ul><li><b>Open Req:</b> Shows exactly how many points the player needs to open based on their current score.</li><li><b>Card Pts:</b> Enter final calculated value of all melded cards. <b>Important:</b> The player who did not go out must subtract the value of cards still in their hand.</li><li><b>Won Checkbox (OUT):</b> Tick for the winner. Requires at least 1 Red Canaster.</li><li><b>Total Bar:</b> Shows the calculated round sum for verification before recording.</li></ul>"
+            setup: "<h3>New Match & Rules</h3><ul><li><b>Game Type:</b> Singles (Goal: 8,000) or Pairs (Goal: 10,000).</li><li><b>Confirm Settings:</b> Verify win threshold and bonus values before starting.</li></ul><h4>Scoring Rules</h4><table class='help-table'><tr><th>Item</th><th>Points</th></tr><tr><td>Red 3s (1-5)</td><td>100 each</td></tr><tr><td>Red 3s (All 6)</td><td>1200 total</td></tr><tr><td>Red Canaster</td><td>500</td></tr><tr><td>Black Canaster</td><td>300</td></tr><tr><td>Out Bonus</td><td>200</td></tr></table><h4>Opening Requirements</h4><table class='help-table'><tr><th>Score</th><th>Minimum</th></tr><tr><td>Negative</td><td>Nil</td></tr><tr><td>0 - 1,495</td><td>50</td></tr><tr><td>1,500 - 2,995</td><td>90</td></tr><tr><td>3,000 - 4,995</td><td>120</td></tr><tr><td>5,000+</td><td>150</td></tr></table>",
+            entry: "<h3>Round Entry</h3><ul><li><b>Open Req:</b> Shows exactly how many points the player needs to open based on their current score.</li><li><b>Card Pts:</b> Enter final calculated value of all melded cards. <b>Important:</b> The player who did not go out must subtract the value of cards still in their hand.</li><li><b>Won Checkbox (OUT):</b> Tick the player or team that went out. Requires at least 1 Red Canaster. If the pickup pile runs out before anyone goes out, leave both unticked and no out bonus is added.</li><li><b>Total Bar:</b> Shows the calculated round sum for verification before recording.</li></ul>"
         };
 
         window.onload = function() { try { const saved = localStorage.getItem('canastaProData'); if (saved) games = JSON.parse(saved); renderGameList(); } catch (e) {} };
@@ -206,7 +207,7 @@
             document.getElementById('setupValWin').value = type === 'Pairs' ? '10000' : '8000';
         }
 
-        function getOpenReq(score) { if (score < 0) return "Nil"; if (score <= 1495) return "50"; if (score <= 2995) return "90"; return "120"; }
+        function getOpenReq(score) { if (score < 0) return "Nil"; if (score < 1500) return "50"; if (score < 3000) return "90"; if (score < 5000) return "120"; return "150"; }
         function calcRed3Value(count) { if (count === 6) return 1200; return count * 100; }
 
         function liveCalc() {
@@ -225,6 +226,7 @@
                 document.getElementById('pre'+p+'Out').innerText = out > 0 ? "OUT: +"+out : "";
                 return r3Points + nat + mix + cards + out;
             };
+            document.getElementById('noOutNote').classList.toggle('hidden', document.getElementById('chkAOut').checked || document.getElementById('chkBOut').checked);
             document.getElementById('checkTotalA').innerText = calcSide('A');
             document.getElementById('checkTotalB').innerText = calcSide('B');
         }
@@ -247,7 +249,6 @@
             const g = games[activeIndex]; const outA = document.getElementById('chkAOut').checked; const outB = document.getElementById('chkBOut').checked;
             const r3A = parseInt(document.getElementById('inAR3').value) || 0; const r3B = parseInt(document.getElementById('inBR3').value) || 0;
             const natA = parseInt(document.getElementById('inANat').value) || 0; const natB = parseInt(document.getElementById('inBNat').value) || 0;
-            if (!outA && !outB) return alert("Who went out?");
             if (r3A + r3B > 6) return alert("Total Red Threes cannot exceed 6.");
             if (outA && natA < 1) return alert(g.nameA + " needs 1 Red Canaster to go out");
             if (outB && natB < 1) return alert(g.nameB + " needs 1 Red Canaster to go out");
@@ -262,7 +263,7 @@
         }
 
         function editRound(id) { const g = games[activeIndex]; const r = g.rounds.find(round => round.id === id); editingRoundId = id; document.getElementById('roundEntryCard').classList.add('editing-mode'); document.getElementById('btnCancelEdit').classList.remove('hidden'); document.getElementById('btnSubmitRound').innerText = "Update Round"; document.getElementById('inAR3').value = r.a.r3 || ''; document.getElementById('inANat').value = r.a.nat || ''; document.getElementById('inAMix').value = r.a.mix || ''; document.getElementById('inACards').value = r.a.cards || ''; document.getElementById('chkAOut').checked = r.a.out; document.getElementById('inBR3').value = r.b.r3 || ''; document.getElementById('inBNat').value = r.b.nat || ''; document.getElementById('inBMix').value = r.b.mix || ''; document.getElementById('inBCards').value = r.b.cards || ''; document.getElementById('chkBOut').checked = r.b.out; liveCalc(); window.scrollTo(0,0); }
-        function updateActiveUI() { const g = games[activeIndex]; document.getElementById('dispTotalA').innerText = g.totalA; document.getElementById('dispTotalB').innerText = g.totalB; const history = document.getElementById('roundHistory'); history.innerHTML = ""; let runA = 0; let runB = 0; g.rounds.forEach((r, i) => { runA += r.scoreA; runB += r.scoreB; const winName = r.scoreA > r.scoreB ? g.nameA : (r.scoreB > r.scoreA ? g.nameB : "Tie"); const div = document.createElement('div'); div.className = 'history-item'; div.innerHTML = `<div class="history-main"><span>Rd ${i+1}: <strong>${r.scoreA} | ${r.scoreB}</strong> - <span style="color:var(--success);font-weight:bold">${winName} Won</span></span><span style="white-space:nowrap"><button class='btn btn-warning btn-small' onclick='editRound(${r.id})'>Edit</button> <button class='btn btn-danger btn-small' style='margin-left:8px' aria-label='Delete round ${i+1}' onclick='deleteRound(${r.id})'>×</button></span></div><div class="history-totals">Score: ${g.nameA}: ${runA} | ${g.nameB}: ${runB}</div>`; history.insertBefore(div, history.firstChild); }); }
+        function updateActiveUI() { const g = games[activeIndex]; document.getElementById('dispTotalA').innerText = g.totalA; document.getElementById('dispTotalB').innerText = g.totalB; const history = document.getElementById('roundHistory'); history.innerHTML = ""; let runA = 0; let runB = 0; g.rounds.forEach((r, i) => { runA += r.scoreA; runB += r.scoreB; const winName = r.scoreA > r.scoreB ? g.nameA : (r.scoreB > r.scoreA ? g.nameB : "Tie"); const div = document.createElement('div'); div.className = 'history-item'; div.innerHTML = `<div class="history-main"><span>Rd ${i+1}: <strong>${r.scoreA} | ${r.scoreB}</strong> - <span style="color:var(--success);font-weight:bold">${winName} Won</span></span><span style="white-space:nowrap"><button class='btn btn-warning btn-small' onclick='editRound(${r.id})'>Edit</button> <button class='btn btn-danger btn-small' style='margin-left:8px' aria-label='Delete round ${i+1}' onclick='deleteRound(${r.id})'>×</button></span></div><div class="history-totals">Score: ${g.nameA}: ${runA} | ${g.nameB}: ${runB}${r.a.out || r.b.out ? "" : " • Nobody went out"}</div>`; history.insertBefore(div, history.firstChild); }); }
         function deleteRound(id) {
             const g = games[activeIndex]; const i = g.rounds.findIndex(r => r.id === id); if (i < 0) return;
             const r = g.rounds[i];

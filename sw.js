@@ -1,10 +1,11 @@
 // Canasta 5 Pro offline support: newest version when online, saved copy when not.
-const cacheName = 'canasta-v4';
-const assets = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+const cacheName = 'canasta-v5';
+const assets = ['./', './index.html', './manifest.json'];
+const icons = ['./icon-192.png', './icon-512.png']; // nice to have: offline still works without them
 
 self.addEventListener('install', e => {
   self.skipWaiting();
-  e.waitUntil(caches.open(cacheName).then(c => c.addAll(assets)));
+  e.waitUntil(caches.open(cacheName).then(c => c.addAll(assets).then(() => Promise.allSettled(icons.map(i => c.add(i))))));
 });
 
 // Only removes this app's old caches; other apps on the same site are left alone.
