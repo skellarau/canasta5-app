@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>Canasta 5 Pro</title>
@@ -231,7 +233,7 @@
             const list = document.getElementById('gameList'); const statsBox = document.getElementById('statsBox'); list.innerHTML = games.length === 0 ? "<p style='text-align:center;color:#999'>No matches saved.</p>" : "";
             let stats = {}; games.forEach((g, i) => {
                 const key = `${g.nameA} vs ${g.nameB} (${g.type})`; if (!stats[key]) stats[key] = { A: 0, B: 0, nA: g.nameA, nB: g.nameB };
-                let winTag = ""; if (g.totalA >= g.valWin || g.totalB >= g.valWin) { if (g.totalA > g.totalB) { stats[key].A++; winTag = `<div style="color:var(--success);font-size:11px;font-weight:bold;">Winner: ${g.nameA}</div>`; } else { stats[key].B++; winTag = `<div style="color:var(--success);font-size:11px;font-weight:bold;">Winner: ${g.nameB}</div>`; } }
+                let winTag = ""; if (g.totalA >= g.valWin || g.totalB >= g.valWin) { if (g.totalA === g.totalB) { winTag = `<div style="color:var(--muted);font-size:11px;font-weight:bold;">Level - play another round</div>`; } else if (g.totalA > g.totalB) { stats[key].A++; winTag = `<div style="color:var(--success);font-size:11px;font-weight:bold;">Winner: ${g.nameA}</div>`; } else { stats[key].B++; winTag = `<div style="color:var(--success);font-size:11px;font-weight:bold;">Winner: ${g.nameB}</div>`; } }
                 const div = document.createElement('div'); div.className = 'game-item'; div.innerHTML = `<div class='game-info' onclick='loadGame(${i})'><div class='game-date'>${g.type} • ${g.date}</div><div>${g.nameA} vs ${g.nameB}</div><div class='game-score'>${g.totalA} - ${g.totalB}</div>${winTag}</div><button class='btn btn-danger btn-small' onclick='deleteGame(${i})'>×</button>`; list.appendChild(div);
             });
             statsBox.innerHTML = Object.keys(stats).map(k => `<div class='stats-row'><strong>${k}</strong><br>${stats[k].nA}: ${stats[k].A} | ${stats[k].nB}: ${stats[k].B}</div>`).join("");
@@ -256,18 +258,34 @@
             g.totalA = g.rounds.reduce((s, r) => s + r.scoreA, 0); g.totalB = g.rounds.reduce((s, r) => s + r.scoreB, 0);
             updateActiveUI(); clearInputs(); saveAll();
             document.getElementById('openReqA').innerText = "Needs " + getOpenReq(g.totalA) + " to open"; document.getElementById('openReqB').innerText = "Needs " + getOpenReq(g.totalB) + " to open";
-            if (g.totalA >= g.valWin || g.totalB >= g.valWin) alert("🎉 " + (g.totalA > g.totalB ? g.nameA : g.nameB) + " wins!");
+            if (g.totalA >= g.valWin || g.totalB >= g.valWin) alert(g.totalA === g.totalB ? "Scores are level - play another round to decide it." : "🎉 " + (g.totalA > g.totalB ? g.nameA : g.nameB) + " wins!");
         }
 
         function editRound(id) { const g = games[activeIndex]; const r = g.rounds.find(round => round.id === id); editingRoundId = id; document.getElementById('roundEntryCard').classList.add('editing-mode'); document.getElementById('btnCancelEdit').classList.remove('hidden'); document.getElementById('btnSubmitRound').innerText = "Update Round"; document.getElementById('inAR3').value = r.a.r3 || ''; document.getElementById('inANat').value = r.a.nat || ''; document.getElementById('inAMix').value = r.a.mix || ''; document.getElementById('inACards').value = r.a.cards || ''; document.getElementById('chkAOut').checked = r.a.out; document.getElementById('inBR3').value = r.b.r3 || ''; document.getElementById('inBNat').value = r.b.nat || ''; document.getElementById('inBMix').value = r.b.mix || ''; document.getElementById('inBCards').value = r.b.cards || ''; document.getElementById('chkBOut').checked = r.b.out; liveCalc(); window.scrollTo(0,0); }
-        function updateActiveUI() { const g = games[activeIndex]; document.getElementById('dispTotalA').innerText = g.totalA; document.getElementById('dispTotalB').innerText = g.totalB; const history = document.getElementById('roundHistory'); history.innerHTML = ""; let runA = 0; let runB = 0; g.rounds.forEach((r, i) => { runA += r.scoreA; runB += r.scoreB; const winName = r.scoreA > r.scoreB ? g.nameA : (r.scoreB > r.scoreA ? g.nameB : "Tie"); const div = document.createElement('div'); div.className = 'history-item'; div.innerHTML = `<div class="history-main"><span>Rd ${i+1}: <strong>${r.scoreA} | ${r.scoreB}</strong> - <span style="color:var(--success);font-weight:bold">${winName} Won</span></span><button class='btn btn-warning btn-small' onclick='editRound(${r.id})'>Edit</button></div><div class="history-totals">Score: ${g.nameA}: ${runA} | ${g.nameB}: ${runB}</div>`; history.insertBefore(div, history.firstChild); }); }
+        function updateActiveUI() { const g = games[activeIndex]; document.getElementById('dispTotalA').innerText = g.totalA; document.getElementById('dispTotalB').innerText = g.totalB; const history = document.getElementById('roundHistory'); history.innerHTML = ""; let runA = 0; let runB = 0; g.rounds.forEach((r, i) => { runA += r.scoreA; runB += r.scoreB; const winName = r.scoreA > r.scoreB ? g.nameA : (r.scoreB > r.scoreA ? g.nameB : "Tie"); const div = document.createElement('div'); div.className = 'history-item'; div.innerHTML = `<div class="history-main"><span>Rd ${i+1}: <strong>${r.scoreA} | ${r.scoreB}</strong> - <span style="color:var(--success);font-weight:bold">${winName} Won</span></span><span style="white-space:nowrap"><button class='btn btn-warning btn-small' onclick='editRound(${r.id})'>Edit</button> <button class='btn btn-danger btn-small' style='margin-left:8px' aria-label='Delete round ${i+1}' onclick='deleteRound(${r.id})'>×</button></span></div><div class="history-totals">Score: ${g.nameA}: ${runA} | ${g.nameB}: ${runB}</div>`; history.insertBefore(div, history.firstChild); }); }
+        function deleteRound(id) {
+            const g = games[activeIndex]; const i = g.rounds.findIndex(r => r.id === id); if (i < 0) return;
+            const r = g.rounds[i];
+            if (!confirm(`Delete round ${i+1} (${r.scoreA} | ${r.scoreB})? This can't be undone.`)) return;
+            g.rounds.splice(i, 1);
+            g.totalA = g.rounds.reduce((s, r) => s + r.scoreA, 0); g.totalB = g.rounds.reduce((s, r) => s + r.scoreB, 0);
+            saveAll(); loadGame(activeIndex);
+        }
         function cancelEdit() { editingRoundId = null; document.getElementById('roundEntryCard').classList.remove('editing-mode'); document.getElementById('btnCancelEdit').classList.add('hidden'); document.getElementById('btnSubmitRound').innerText = "Record Round"; clearInputs(); }
         function clearInputs() { ['inAR3','inANat','inAMix','inACards','inBR3','inBNat','inBMix','inBCards'].forEach(i => document.getElementById(i).value = ''); document.getElementById('chkAOut').checked = false; document.getElementById('chkBOut').checked = false; liveCalc(); }
         function deleteGame(idx) { if (confirm("Delete match?")) { games.splice(idx, 1); saveAll(); } }
         function saveAll() { localStorage.setItem('canastaProData', JSON.stringify(games)); renderGameList(); }
         function exportGame() { const data = localStorage.getItem('canastaProData'); if (!data) return alert("No history!"); const blob = new Blob([data], { type: "text/plain" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = "canasta_backup.txt"; a.click(); }
-        function importGame(event) { const reader = new FileReader(); reader.onload = function(e) { try { games = JSON.parse(e.target.result); saveAll(); location.reload(); } catch (err) { alert("Invalid file."); } }; reader.readAsText(event.target.files); }
-        function manualPasteRestore() { const data = prompt("PASTE backup text here:"); if (!data) return; try { games = JSON.parse(data); saveAll(); location.reload(); } catch (e) { alert("Invalid text."); } }
+        function restoreFrom(text) {
+            let data; try { data = JSON.parse(text); } catch (e) { data = null; }
+            if (!Array.isArray(data) || !data.every(g => g && Array.isArray(g.rounds) && typeof g.totalA === 'number' && typeof g.totalB === 'number')) return alert("That isn't a Canasta backup. Nothing has been changed.");
+            if (!confirm(`Replace the ${games.length} match(es) on this device with the ${data.length} match(es) in the backup?`)) return;
+            games = data; saveAll(); alert("Restored " + data.length + " match(es).");
+        }
+        function importGame(event) { const file = event.target.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = e => restoreFrom(e.target.result); reader.onerror = () => alert("Could not read that file."); reader.readAsText(file); event.target.value = ''; }
+        function manualPasteRestore() { const data = prompt("PASTE backup text here:"); if (data) restoreFrom(data); }
+
+        if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
     </script>
 </body>
 </html>
